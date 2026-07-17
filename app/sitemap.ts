@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/apply", "/invite", "/venues"];
+  const pages = ["", "/about", "/waitlist", "/venues"];
 
   return pages.map((path) => ({
     url: `https://field.bh${path}`,

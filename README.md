@@ -1,7 +1,7 @@
 # FIELD public website
 
-The public website for `field.bh`, covering the Field product, Season Zero
-applications, venue partnerships, and private invitation entry.
+The public website for `field.bh`, covering the Field product, the Season Zero
+waitlist, and venue partnerships.
 
 ## Local development
 
@@ -12,6 +12,12 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+For the smoothest local preview without development-mode compilation:
+
+```bash
+npm run preview
+```
+
 ## Production checks
 
 ```bash
@@ -21,24 +27,18 @@ npm run build
 npm run build:cloudflare
 ```
 
-## Private invitation configuration
+## Waitlist configuration
 
 Copy `.env.example` to `.env.local` and configure:
 
-- `INVITE_CODES`: comma-separated invitation codes, read only on the server.
-- `INVITE_REDIRECT_URL`: destination after a valid code.
+- `SUPABASE_URL`: the Field Supabase project URL.
+- `SUPABASE_SERVICE_ROLE_KEY`: server-only key used by the waitlist route.
 
-The invite endpoint is rate-limited per forwarded IP and returns a closed-state
-message when no invite codes are configured.
+The waitlist endpoint is validated, rate-limited, protected by a honeypot, and
+stores contact details in the private `season_zero_waitlist` table. Anonymous
+and authenticated clients have no direct table access.
 
-## Application forms
+## Contact
 
-The Season Zero and venue forms currently open a prefilled email for the
-applicant to review and send. Route `seasonzero@field.bh`, `venues@field.bh`,
-and `hello@field.bh` before public launch, or replace the mail workflow with the
-chosen CRM/form provider.
-
-## Content to finalize
-
-Replace the editable Bahrain Operations Lead founder placeholder with the
-second founder's approved name, role, and portrait before public launch.
+`hello@field.bh` is the single public contact address. The venue form opens a
+prefilled message to that address.

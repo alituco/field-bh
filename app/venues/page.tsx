@@ -5,7 +5,7 @@ import { SiteHeader } from "@/app/components/SiteHeader";
 export const metadata = {
   title: "Venue Partnerships",
   description:
-    "Partner with Field to bring organized, recurring football demand to selected pitch hours in Bahrain.",
+    "Field connects players, venues, competition, and community through football.",
 };
 
 export default function VenuesPage() {
@@ -23,8 +23,9 @@ export default function VenuesPage() {
               </div>
               <h1>PUT SELECTED<br />PITCH HOURS<br />TO WORK.</h1>
               <p>
-                Field brings organized players and runs the matchday. You
-                provide a quality place to play.
+                We are building the infrastructure that keeps cities
+                playing, connecting players, venues, competition, and community
+                through football.
               </p>
             </div>
             <div className="venue-equation">

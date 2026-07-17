@@ -31,7 +31,7 @@ export function LeadForm({ kind }: LeadFormProps) {
       .join("\n");
 
     setSubmitted(true);
-    window.location.href = `mailto:${kind === "player" ? "seasonzero" : "venues"}@field.bh?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:hello@field.bh?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   return (

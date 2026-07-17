@@ -49,6 +49,13 @@ const differentiators = [
   },
 ];
 
+const ladderSteps = [
+  "Join solo.",
+  "Build a clan.",
+  "Earn your rating.",
+  "Climb the rankings.",
+];
+
 const faqs = [
   {
     question: "When does Season Zero begin?",
@@ -78,7 +85,7 @@ const faqs = [
   {
     question: "How are players selected?",
     answer:
-      "We are selecting a balanced founding group across positions, ages, availability and playing backgrounds—not only the highest-level players.",
+      "We are selecting a balanced founding group across positions, ages, availability and playing backgrounds,not only the highest-level players.",
   },
   {
     question: "Will participation be free?",
@@ -86,9 +93,9 @@ const faqs = [
       "Final schedule, venue and pilot pricing will be shared with selected participants before they confirm. Applying does not commit you to payment.",
   },
   {
-    question: "What happens after I apply?",
+    question: "What happens after I join the waitlist?",
     answer:
-      "The founding team will review applications in batches. Selected players and clan leaders will receive private onboarding instructions before Season Zero.",
+      "We will review the waitlist in batches. Selected players and clan leaders will receive onboarding details by email before Season Zero.",
   },
 ];
 
@@ -105,6 +112,7 @@ export default function Home() {
               priority
               sizes="100vw"
               src="/hero-match.webp"
+              unoptimized
             />
           </div>
           <div className="hero-overlay" />
@@ -112,60 +120,40 @@ export default function Home() {
             <div className="hero-copy">
               <div className="eyebrow light">
                 <span />
-                BAHRAIN · PRIVATE PILOT 2026
+                FIELD SEASON ZERO · BAHRAIN
               </div>
               <h1>EVERY GAME<br />COUNTS.</h1>
               <p className="hero-lead">
-                Organized, ranked and recorded football in Bahrain.
+                The football you play deserves more than a group chat and a
+                final score.
               </p>
               <p className="hero-support">
-                Join a game solo or compete with your clan. Build your player
-                rating. Climb the rankings. Relive every match.
+                Field is building an open football ladder; organized matches,
+                trusted rankings, recorded games, and a real reason to keep
+                improving.
               </p>
+              <p className="hero-origin">Starting in Bahrain.</p>
               <div className="hero-actions">
-                <Link className="button button-green" href="/apply">
+                <Link className="button button-green" href="/waitlist">
                   Apply for Season Zero <span>→</span>
                 </Link>
                 <Link className="button button-glass" href="/venues">
                   Partner with Field <span>↗</span>
                 </Link>
               </div>
-              <div className="pilot-note">
-                <i aria-hidden="true" />
-                <div>
-                  <strong>Closed pilot launching September 2026</strong>
-                  <span>Limited founding-player places</span>
-                </div>
-              </div>
             </div>
             <HeroProductStage />
           </div>
         </section>
 
-        <section className="pathway-strip">
-          <div className="shell pathway-grid">
-            <div className="pathway-intro">
-              <span>START HERE</span>
-              <strong>What brings you to Field?</strong>
-            </div>
-            <Link className="pathway-card player-path" href="/apply">
-              <span className="path-icon">01</span>
-              <div>
-                <small>FOR PLAYERS</small>
-                <strong>I want to play</strong>
-                <p>Join solo or bring your clan.</p>
+        <section className="pathway-strip ladder-strip" aria-label="The Field ladder">
+          <div className="shell ladder-sequence">
+            {ladderSteps.map((step, index) => (
+              <div className="ladder-beat" key={step}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{step}</strong>
               </div>
-              <b>→</b>
-            </Link>
-            <Link className="pathway-card venue-path" href="/venues">
-              <span className="path-icon">02</span>
-              <div>
-                <small>FOR PARTNERS</small>
-                <strong>I operate a venue</strong>
-                <p>Bring organized demand to your pitch.</p>
-              </div>
-              <b>→</b>
-            </Link>
+            ))}
           </div>
         </section>
 
@@ -199,6 +187,45 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="section mission-section" id="mission">
+          <div className="shell mission-grid">
+            <div className="mission-heading">
+              <div className="eyebrow light">
+                <span />
+                WHY FIELD EXISTS
+              </div>
+              <h2>FOOTBALL IS<br />ALREADY HERE.</h2>
+              <div className="mission-photo" aria-hidden="true">
+                <span>UNDER THE LIGHTS · BAHRAIN</span>
+              </div>
+            </div>
+            <div className="mission-copy">
+              <p className="mission-lead">
+                Every week, players show up under the lights. They compete,
+                argue over goals, build teams with their friends, and come back
+                because they still want to improve.
+              </p>
+              <p>
+                But too much of that football disappears at full-time.
+              </p>
+              <p className="mission-list">
+                No history. No ranking. No ladder. No real place to belong.
+              </p>
+              <p className="mission-pivot">Field is here to change that.</p>
+              <p>
+                We are building a competitive football culture anyone can
+                enter, where matches are organized, results are trusted,
+                progress is visible, rivalries grow, and talent has a chance to
+                be seen.
+              </p>
+              <p className="mission-closing">
+                Starting in Bahrain. Then city by city. Built with the people
+                who play.
+              </p>
+            </div>
+          </div>
+        </section>
+
         <section className="section modes-section" id="solo-clans">
           <div className="shell">
             <div className="section-heading centered">
@@ -218,7 +245,7 @@ export default function Home() {
                     Choose your position, reserve your place and join a balanced
                     match with other players.
                   </p>
-                  <Link href="/apply">Apply as a solo player →</Link>
+                  <Link href="/waitlist">Join as a solo player →</Link>
                 </div>
                 <div className="mode-visual solo-visual">
                   <BookingPreview />
@@ -232,7 +259,7 @@ export default function Home() {
                     Create a clan, challenge other teams and compete through
                     ranked seasons.
                   </p>
-                  <Link href="/apply">Apply with your clan →</Link>
+                  <Link href="/waitlist">Join with your clan →</Link>
                 </div>
                 <div className="mode-visual clan-visual">
                   <div className="clan-app-card">
@@ -355,7 +382,7 @@ export default function Home() {
                 clans. Participants will test the complete Field experience
                 before the wider public rollout.
               </p>
-              <Link className="button button-acid" href="/apply">
+              <Link className="button button-acid" href="/waitlist">
                 Apply for Season Zero <span>→</span>
               </Link>
             </div>
@@ -367,7 +394,7 @@ export default function Home() {
                 <li><span>6V6</span>Organized small-sided matches</li>
                 <li><span>PROVISIONAL</span>Player rankings</li>
                 <li><span>RECORDED</span>Selected pilot games</li>
-                <li><span>DIRECT</span>Access to the founding team</li>
+                <li><span>DIRECT</span>Updates from the Field team</li>
               </ul>
               <p>
                 Final schedule, venue and pilot pricing will be shared with
@@ -391,12 +418,9 @@ export default function Home() {
               </div>
               <h2>OWN OR OPERATE<br />A FOOTBALL VENUE?</h2>
               <p>
-                Turn selected pitch hours into organized, recurring football
-                demand.
-              </p>
-              <p className="venue-split">
-                <strong>Field brings the players and manages the matchday.</strong>
-                <span>You provide the pitch.</span>
+                We are building the infrastructure that keeps cities
+                playing, connecting players, venues, competition, and community
+                through football.
               </p>
               <Link className="button button-white" href="/venues">
                 Explore Venue Partnerships <span>↗</span>
@@ -419,59 +443,12 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section founder-section">
-          <div className="shell founder-grid">
-            <div className="founder-story">
-              <div className="eyebrow">
-                <span />
-                THE FOUNDING TEAM
-              </div>
-              <h2>BUILT BETWEEN<br />BAHRAIN AND ARIZONA.</h2>
-              <p>
-                Field was founded by Bahraini football players who believe
-                amateur matches deserve better organization, real competition
-                and a history players can keep.
-              </p>
-              <div className="local-ops-note">
-                <i>BH</i>
-                <span>
-                  <strong>Operated locally in Bahrain</strong>
-                  Field Hosts and the Bahrain operations team will be physically
-                  present throughout Season Zero.
-                </span>
-              </div>
-            </div>
-            <div className="founder-cards">
-              <article>
-                <div className="founder-portrait founder-ali">
-                  <span>AA</span>
-                  <small>ARIZONA ↔ BAHRAIN</small>
-                </div>
-                <div>
-                  <strong>Ali Altaraif</strong>
-                  <span>Co-founder · Product & player experience</span>
-                </div>
-              </article>
-              <article>
-                <div className="founder-portrait founder-bahrain">
-                  <span>BH</span>
-                  <small>BAHRAIN OPERATIONS</small>
-                </div>
-                <div>
-                  <strong>Bahrain Operations Lead</strong>
-                  <span>Co-founder · Local matchday operations</span>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
         <section className="section faq-section">
           <div className="shell faq-grid">
             <div className="faq-heading">
               <div className="eyebrow">
                 <span />
-                BEFORE YOU APPLY
+                BEFORE YOU JOIN
               </div>
               <h2>THE IMPORTANT<br />QUESTIONS.</h2>
               <p>
@@ -494,18 +471,24 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="final-cta">
+        <section className="final-cta" id="vision">
           <div className="shell final-cta-inner">
             <div>
-              <span>SEASON ZERO · SEPTEMBER 2026</span>
-              <h2>BE THERE FROM<br />THE FIRST WHISTLE.</h2>
+              <span>THE LONG-TERM VISION</span>
+              <h2>THE OPEN<br />FOOTBALL LADDER.</h2>
             </div>
             <div>
               <p>
-                Founding players will help define what organized, ranked
-                football feels like in Bahrain.
+                An open football ladder in every city, where every player has a
+                place to compete, a history of their journey, and a chance to be
+                discovered.
               </p>
-              <Link className="button button-acid" href="/apply">
+              <p className="vision-support">
+                Field exists to make the football people play every week
+                matter, by building an open competitive culture where anyone can
+                enter, improve, belong, and be seen.
+              </p>
+              <Link className="button button-acid" href="/waitlist">
                 Apply for Season Zero <span>→</span>
               </Link>
             </div>

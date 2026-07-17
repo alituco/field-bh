@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     template: "%s · FIELD",
   },
   description:
-    "Organized, ranked and recorded football in Bahrain. Join solo or compete with your clan in Field Season Zero.",
+    "Field is building an open football ladder; organized matches, trusted rankings and recorded games. Starting in Bahrain.",
   keywords: [
     "football Bahrain",
     "Bahrain football app",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "FIELD — Every Game Counts",
     description:
-      "Organized, ranked and recorded football in Bahrain. Closed pilot launching September 2026.",
+      "An open football ladder; organized matches, trusted rankings and recorded games. Starting in Bahrain.",
     type: "website",
     locale: "en_BH",
     url: "https://field.bh",
@@ -37,7 +37,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "FIELD — Every Game Counts",
-    description: "Organized, ranked and recorded football in Bahrain.",
+    description:
+      "An open football ladder; organized matches, trusted rankings and recorded games. Starting in Bahrain.",
     images: ["/hero-match.webp"],
   },
   icons: {

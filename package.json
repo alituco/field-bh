@@ -6,11 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "preview": "next build && next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "build:cloudflare": "opennextjs-cloudflare build"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.57.4",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest"

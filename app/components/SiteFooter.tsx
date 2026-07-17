@@ -12,7 +12,7 @@ export function SiteFooter() {
             <span>FIELD</span>
           </Link>
           <p>
-            Organized, ranked and recorded football in Bahrain.
+            Building the open football ladder. Starting in Bahrain.
           </p>
         </div>
         <div className="footer-links">
@@ -20,7 +20,8 @@ export function SiteFooter() {
           <Link href="/#solo-clans">Solo & clans</Link>
           <Link href="/#season-zero">Season Zero</Link>
           <Link href="/#venues">For venues</Link>
-          <Link href="/invite">Private invitation</Link>
+          <Link href="/about">About Field</Link>
+          <Link href="/waitlist">Apply for Season Zero</Link>
         </div>
         <div className="footer-meta">
           <span>Private development · Bahrain</span>

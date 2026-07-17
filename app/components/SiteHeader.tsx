@@ -5,6 +5,7 @@ const navItems = [
   { href: "/#solo-clans", label: "Solo & Clans" },
   { href: "/#season-zero", label: "Season Zero" },
   { href: "/#venues", label: "For Venues" },
+  { href: "/about", label: "About" },
 ];
 
 export function SiteHeader({ tone = "light" }: { tone?: "light" | "ink" }) {
@@ -27,10 +28,7 @@ export function SiteHeader({ tone = "light" }: { tone?: "light" | "ink" }) {
         </nav>
 
         <div className="nav-actions">
-          <Link className="invite-link" href="/invite">
-            Have an invite?
-          </Link>
-          <Link className="button button-small button-dark" href="/apply">
+          <Link className="button button-small button-dark" href="/waitlist">
             Apply for Season Zero
           </Link>
         </div>
@@ -46,8 +44,7 @@ export function SiteHeader({ tone = "light" }: { tone?: "light" | "ink" }) {
                 {item.label}
               </Link>
             ))}
-            <Link href="/invite">Have an invite?</Link>
-            <Link className="button button-dark" href="/apply">
+            <Link className="button button-dark" href="/waitlist">
               Apply for Season Zero
             </Link>
           </nav>
