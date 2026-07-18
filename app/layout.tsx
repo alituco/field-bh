@@ -44,11 +44,16 @@ export const metadata: Metadata = {
   icons: {
     icon: "/field-mark.svg",
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "FIELD",
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#07110e",
-  colorScheme: "light",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

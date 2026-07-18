@@ -27,9 +27,11 @@
 
 html {
   scroll-behavior: smooth;
+  background: #07110e;
 }
 
 body {
+  min-height: 100dvh;
   margin: 0;
   overflow-x: hidden;
   background: var(--paper);
@@ -83,6 +85,7 @@ a {
   top: 0;
   left: 0;
   width: 100vw;
+  padding-top: env(safe-area-inset-top, 0px);
   color: white;
 }
 
