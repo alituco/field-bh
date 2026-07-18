@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   assertWaitlistDatabaseTarget,
+  assertWaitlistDeploymentTarget,
   FIELD_PRODUCTION_PROJECT_REF,
   FIELD_STAGING_PROJECT_REF,
   parseWaitlistApplication,
@@ -66,6 +67,63 @@ test("waitlist database targets require an explicit matching Field environment",
         `https://${FIELD_STAGING_PROJECT_REF}.supabase.co.example.com`,
       ),
     /Field Staging/,
+  );
+});
+
+test("Vercel production and preview deployments cannot cross waitlist environments", () => {
+  assert.deepEqual(
+    assertWaitlistDeploymentTarget(
+      "production",
+      "production",
+      `https://${FIELD_PRODUCTION_PROJECT_REF}.supabase.co`,
+    ),
+    {
+      environment: "production",
+      projectRef: FIELD_PRODUCTION_PROJECT_REF,
+      supabaseUrl: `https://${FIELD_PRODUCTION_PROJECT_REF}.supabase.co`,
+      vercelEnvironment: "production",
+    },
+  );
+  assert.deepEqual(
+    assertWaitlistDeploymentTarget(
+      "preview",
+      "staging",
+      `https://${FIELD_STAGING_PROJECT_REF}.supabase.co`,
+    ),
+    {
+      environment: "staging",
+      projectRef: FIELD_STAGING_PROJECT_REF,
+      supabaseUrl: `https://${FIELD_STAGING_PROJECT_REF}.supabase.co`,
+      vercelEnvironment: "preview",
+    },
+  );
+
+  assert.throws(
+    () =>
+      assertWaitlistDeploymentTarget(
+        "production",
+        "staging",
+        `https://${FIELD_STAGING_PROJECT_REF}.supabase.co`,
+      ),
+    /Vercel Production/,
+  );
+  assert.throws(
+    () =>
+      assertWaitlistDeploymentTarget(
+        "preview",
+        "production",
+        `https://${FIELD_PRODUCTION_PROJECT_REF}.supabase.co`,
+      ),
+    /only in Vercel Production/,
+  );
+  assert.throws(
+    () =>
+      assertWaitlistDeploymentTarget(
+        undefined,
+        "production",
+        `https://${FIELD_PRODUCTION_PROJECT_REF}.supabase.co`,
+      ),
+    /only in Vercel Production/,
   );
 });
 

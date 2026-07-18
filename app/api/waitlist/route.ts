@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 
 import {
-  assertWaitlistDatabaseTarget,
+  assertWaitlistDeploymentTarget,
   parseWaitlistApplication,
   saveWaitlistApplication,
 } from "./waitlist-service";
@@ -70,7 +70,8 @@ export async function POST(request: NextRequest) {
   let supabaseUrl: string;
 
   try {
-    supabaseUrl = assertWaitlistDatabaseTarget(
+    supabaseUrl = assertWaitlistDeploymentTarget(
+      process.env.VERCEL_ENV,
       process.env.FIELD_ENVIRONMENT,
       process.env.SUPABASE_URL,
     ).supabaseUrl;

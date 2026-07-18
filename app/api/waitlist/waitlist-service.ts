@@ -18,6 +18,7 @@ export const WAITLIST_POSITIONS = [
 ] as const;
 
 type FieldEnvironment = "staging" | "production";
+type VercelEnvironment = "development" | "preview" | "production";
 type WaitlistInterest = (typeof WAITLIST_INTERESTS)[number];
 type WaitlistPosition = (typeof WAITLIST_POSITIONS)[number];
 
@@ -104,6 +105,49 @@ export function assertWaitlistDatabaseTarget(
     environment: environment as FieldEnvironment,
     projectRef: expectedProjectRef,
     supabaseUrl: url.origin,
+  };
+}
+
+export function assertWaitlistDeploymentTarget(
+  rawVercelEnvironment: string | undefined,
+  rawFieldEnvironment: string | undefined,
+  rawSupabaseUrl: string | undefined,
+) {
+  const target = assertWaitlistDatabaseTarget(
+    rawFieldEnvironment,
+    rawSupabaseUrl,
+  );
+  const vercelEnvironment = rawVercelEnvironment?.trim().toLowerCase();
+
+  if (
+    vercelEnvironment &&
+    !isVercelEnvironment(vercelEnvironment)
+  ) {
+    throw new Error("VERCEL_ENV is not a recognized deployment environment.");
+  }
+
+  if (
+    vercelEnvironment === "production" &&
+    target.environment !== "production"
+  ) {
+    throw new Error(
+      "Vercel Production must use the Field Production waitlist.",
+    );
+  }
+
+  if (
+    vercelEnvironment !== "production" &&
+    target.environment === "production"
+  ) {
+    throw new Error(
+      "Field Production waitlist credentials are allowed only in Vercel Production.",
+    );
+  }
+
+  return {
+    ...target,
+    vercelEnvironment:
+      (vercelEnvironment as VercelEnvironment | undefined) ?? null,
   };
 }
 
@@ -239,6 +283,10 @@ function isWaitlistInterest(value: string): value is WaitlistInterest {
 
 function isWaitlistPosition(value: string): value is WaitlistPosition {
   return (WAITLIST_POSITIONS as readonly string[]).includes(value);
+}
+
+function isVercelEnvironment(value: string): value is VercelEnvironment {
+  return ["development", "preview", "production"].includes(value);
 }
 
 function capitalize(value: FieldEnvironment) {

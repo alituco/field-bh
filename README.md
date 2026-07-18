@@ -51,9 +51,14 @@ SUPABASE_URL=https://zjsjuuhborxrlmdcpvlj.supabase.co
 ```
 
 The route rejects missing, unknown, cross-environment, lookalike, credentialed,
-non-HTTPS, or non-default Supabase origins before creating an admin client.
-Preview deployments should be configured intentionally rather than inheriting
-production credentials.
+non-HTTPS, or non-default Supabase origins before creating an admin client. It
+also cross-checks Vercel's system `VERCEL_ENV`: Production accepts only Field
+Production, while Preview and Development can never use production.
+
+Scope the production `SUPABASE_SERVICE_ROLE_KEY` to Vercel **Production**
+only. Do not expose it to Preview or Development. Preview submissions may stay
+disabled, or use a separately scoped Field Staging key when a writable preview
+is intentionally required.
 
 The waitlist endpoint is validated, rate-limited, protected by a honeypot, and
 stores contact details in the private `season_zero_waitlist` table. Anonymous
