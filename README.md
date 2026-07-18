@@ -21,6 +21,7 @@ npm run preview
 ## Production checks
 
 ```bash
+npm test
 npm run typecheck
 npm run lint
 npm run build
@@ -31,8 +32,28 @@ npm run build:cloudflare
 
 Copy `.env.example` to `.env.local` and configure:
 
-- `SUPABASE_URL`: the Field Supabase project URL.
+- `FIELD_ENVIRONMENT`: explicitly `staging` or `production`.
+- `SUPABASE_URL`: the matching exact Field Supabase project origin.
 - `SUPABASE_SERVICE_ROLE_KEY`: server-only key used by the waitlist route.
+
+Use Field Staging for local previews:
+
+```dotenv
+FIELD_ENVIRONMENT=staging
+SUPABASE_URL=https://nfdkdhdevpstfspazbfn.supabase.co
+```
+
+Use Field Production only in the production Vercel environment:
+
+```dotenv
+FIELD_ENVIRONMENT=production
+SUPABASE_URL=https://zjsjuuhborxrlmdcpvlj.supabase.co
+```
+
+The route rejects missing, unknown, cross-environment, lookalike, credentialed,
+non-HTTPS, or non-default Supabase origins before creating an admin client.
+Preview deployments should be configured intentionally rather than inheriting
+production credentials.
 
 The waitlist endpoint is validated, rate-limited, protected by a honeypot, and
 stores contact details in the private `season_zero_waitlist` table. Anonymous

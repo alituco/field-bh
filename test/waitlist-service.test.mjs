@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  assertWaitlistDatabaseTarget,
+  FIELD_PRODUCTION_PROJECT_REF,
+  FIELD_STAGING_PROJECT_REF,
+  parseWaitlistApplication,
+  saveWaitlistApplication,
+} from "../app/api/waitlist/waitlist-service.ts";
+
+const basePayload = {
+  fullName: "Ali Altaraif",
+  email: "ali@example.com",
+  age: "22",
+  phone: "+973 3900 0000",
+  interest: "SOLO_PLAYER",
+  position: "MIDFIELDER",
+  website: "",
+};
+
+test("waitlist database targets require an explicit matching Field environment", () => {
+  assert.deepEqual(
+    assertWaitlistDatabaseTarget(
+      "staging",
+      `https://${FIELD_STAGING_PROJECT_REF}.supabase.co`,
+    ),
+    {
+      environment: "staging",
+      projectRef: FIELD_STAGING_PROJECT_REF,
+      supabaseUrl: `https://${FIELD_STAGING_PROJECT_REF}.supabase.co`,
+    },
+  );
+  assert.deepEqual(
+    assertWaitlistDatabaseTarget(
+      "production",
+      `https://${FIELD_PRODUCTION_PROJECT_REF}.supabase.co`,
+    ),
+    {
+      environment: "production",
+      projectRef: FIELD_PRODUCTION_PROJECT_REF,
+      supabaseUrl: `https://${FIELD_PRODUCTION_PROJECT_REF}.supabase.co`,
+    },
+  );
+
+  assert.throws(
+    () =>
+      assertWaitlistDatabaseTarget(
+        "production",
+        `https://${FIELD_STAGING_PROJECT_REF}.supabase.co`,
+      ),
+    /Field Production/,
+  );
+  assert.throws(
+    () =>
+      assertWaitlistDatabaseTarget(
+        undefined,
+        `https://${FIELD_STAGING_PROJECT_REF}.supabase.co`,
+      ),
+    /FIELD_ENVIRONMENT/,
+  );
+  assert.throws(
+    () =>
+      assertWaitlistDatabaseTarget(
+        "staging",
+        `https://${FIELD_STAGING_PROJECT_REF}.supabase.co.example.com`,
+      ),
+    /Field Staging/,
+  );
+});
+
+test("ages 12 and 100 are accepted while ages outside the bounds are rejected", () => {
+  for (const age of ["12", "100"]) {
+    const parsed = parseWaitlistApplication({ ...basePayload, age });
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.ok ? parsed.application?.age : null, Number(age));
+  }
+
+  for (const age of ["11", "101"]) {
+    const parsed = parseWaitlistApplication({ ...basePayload, age });
+    assert.equal(parsed.ok, false);
+    assert.deepEqual(parsed.response, {
+      status: 400,
+      body: { message: "Enter an age between 12 and 100." },
+    });
+  }
+});
+
+test("preferred position stays optional and normalized applications keep the DB shape", () => {
+  const parsed = parseWaitlistApplication({
+    ...basePayload,
+    fullName: "  Ali   Altaraif  ",
+    email: " ALI@EXAMPLE.COM ",
+    phone: "",
+    position: "",
+  });
+
+  assert.equal(parsed.ok, true);
+  assert.deepEqual(parsed.ok ? parsed.application : null, {
+    full_name: "Ali Altaraif",
+    email: "ali@example.com",
+    age: 22,
+    phone: null,
+    interest: "SOLO_PLAYER",
+    preferred_position: null,
+    source: "FIELD_BH",
+  });
+});
+
+test("duplicate waitlist inserts preserve the friendly idempotent response", async () => {
+  const parsed = parseWaitlistApplication(basePayload);
+  assert.equal(parsed.ok, true);
+  assert.ok(parsed.ok && parsed.application);
+
+  const result = await saveWaitlistApplication(
+    parsed.application,
+    async () => ({
+      error: {
+        code: "23505",
+        message: "duplicate key value violates unique constraint",
+      },
+    }),
+  );
+
+  assert.deepEqual(result, {
+    status: 200,
+    body: {
+      joined: true,
+      alreadyJoined: true,
+      message: "You’re already on the Season Zero waitlist.",
+    },
+  });
+});
+
+test("generic database failures keep details server-side and return a safe response", async () => {
+  const parsed = parseWaitlistApplication(basePayload);
+  assert.equal(parsed.ok, true);
+  assert.ok(parsed.ok && parsed.application);
+
+  const result = await saveWaitlistApplication(
+    parsed.application,
+    async () => ({
+      error: {
+        code: "XX000",
+        message: "internal database detail",
+      },
+    }),
+  );
+
+  assert.deepEqual(result, {
+    status: 500,
+    body: {
+      message: "We could not save your place. Please try again.",
+    },
+    databaseError: {
+      code: "XX000",
+      message: "internal database detail",
+    },
+  });
+  assert.doesNotMatch(JSON.stringify(result.body), /internal database detail/);
+});

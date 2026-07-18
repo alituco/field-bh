@@ -18,13 +18,14 @@ concurrency:
 
 jobs:
   website:
-    name: Lint, type-check, and build
+    name: Lint, type-check, test, and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       # The build only validates code. It never contacts a hosted database.
-      SUPABASE_URL: https://ci-placeholder.supabase.co
+      FIELD_ENVIRONMENT: staging
+      SUPABASE_URL: https://nfdkdhdevpstfspazbfn.supabase.co
       SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-not-a-secret
 
     steps:
@@ -45,6 +46,9 @@ jobs:
 
       - name: Type-check
         run: npm run typecheck
+
+      - name: Test
+        run: npm test
 
       - name: Build
         run: npm run build

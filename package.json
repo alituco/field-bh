@@ -9,6 +9,7 @@
     "preview": "next build && next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "test": "node --test test/*.test.mjs",
     "build:cloudflare": "opennextjs-cloudflare build"
   },
   "dependencies": {

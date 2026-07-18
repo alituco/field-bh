@@ -1,19 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_PATTERN = /^[+()\d\s-]{7,30}$/;
-const ALLOWED_INTERESTS = new Set([
-  "SOLO_PLAYER",
-  "CLAN_PLAYER",
-  "CLAN_LEADER",
-]);
-const ALLOWED_POSITIONS = new Set([
-  "GOALKEEPER",
-  "DEFENDER",
-  "MIDFIELDER",
-  "ATTACKER",
-]);
+import {
+  assertWaitlistDatabaseTarget,
+  parseWaitlistApplication,
+  saveWaitlistApplication,
+} from "./waitlist-service";
+
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 
@@ -73,11 +66,27 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL?.trim();
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  let supabaseUrl: string;
 
-  if (!supabaseUrl || !serviceRoleKey) {
-    console.error("Waitlist database environment is not configured.");
+  try {
+    supabaseUrl = assertWaitlistDatabaseTarget(
+      process.env.FIELD_ENVIRONMENT,
+      process.env.SUPABASE_URL,
+    ).supabaseUrl;
+  } catch (error) {
+    console.error(
+      "Waitlist database environment is not configured safely.",
+      error instanceof Error ? error.message : error,
+    );
+    return NextResponse.json(
+      { message: "The waitlist is temporarily unavailable. Please try again." },
+      { status: 503 },
+    );
+  }
+
+  if (!serviceRoleKey) {
+    console.error("Waitlist database service role is not configured.");
     return NextResponse.json(
       { message: "The waitlist is temporarily unavailable. Please try again." },
       { status: 503 },
@@ -94,70 +103,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return NextResponse.json(
-      { message: "Please check the form and try again." },
-      { status: 400 },
-    );
+  const parsed = parseWaitlistApplication(payload);
+  if (!parsed.ok) {
+    return NextResponse.json(parsed.response.body, {
+      status: parsed.response.status,
+    });
   }
-
-  const body = payload as Record<string, unknown>;
-  const fullName = String(body.fullName ?? "").trim().replace(/\s+/g, " ");
-  const email = String(body.email ?? "").trim().toLowerCase();
-  const ageInput = String(body.age ?? "").trim();
-  const age = Number(ageInput);
-  const phone = String(body.phone ?? "").trim();
-  const interest = String(body.interest ?? "").trim().toUpperCase();
-  const position = String(body.position ?? "").trim().toUpperCase();
-  const website = String(body.website ?? "").trim();
-
-  // Silent success for the honeypot keeps automated submissions inexpensive.
-  if (website) {
-    return NextResponse.json({ joined: true }, { status: 200 });
-  }
-
-  if (fullName.length < 2 || fullName.length > 100) {
-    return NextResponse.json(
-      { message: "Enter your full name." },
-      { status: 400 },
-    );
-  }
-
-  if (
-    email.length > 254 ||
-    !EMAIL_PATTERN.test(email) ||
-    !ALLOWED_INTERESTS.has(interest)
-  ) {
-    return NextResponse.json(
-      { message: "Enter a valid email and choose how you want to join." },
-      { status: 400 },
-    );
-  }
-
-  if (
-    !/^\d{1,3}$/.test(ageInput) ||
-    !Number.isInteger(age) ||
-    age < 12 ||
-    age > 100
-  ) {
-    return NextResponse.json(
-      { message: "Enter an age between 12 and 100." },
-      { status: 400 },
-    );
-  }
-
-  if (phone && !PHONE_PATTERN.test(phone)) {
-    return NextResponse.json(
-      { message: "Enter a valid phone number or leave it blank." },
-      { status: 400 },
-    );
-  }
-
-  if (position && !ALLOWED_POSITIONS.has(position)) {
-    return NextResponse.json(
-      { message: "Choose a valid position or leave it blank." },
-      { status: 400 },
-    );
+  if (!parsed.application) {
+    return NextResponse.json(parsed.response?.body ?? { joined: true }, {
+      status: parsed.response?.status ?? 200,
+    });
   }
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {
@@ -167,43 +122,18 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  const { error } = await admin.from("season_zero_waitlist").insert({
-    full_name: fullName,
-    email,
-    age,
-    phone: phone || null,
-    interest,
-    preferred_position: position || null,
-    source: "FIELD_BH",
-  });
-
-  if (error?.code === "23505") {
-    return NextResponse.json(
-      {
-        joined: true,
-        alreadyJoined: true,
-        message: "You’re already on the Season Zero waitlist.",
-      },
-      { status: 200 },
-    );
-  }
-
-  if (error) {
-    console.error("Waitlist insert failed", {
-      code: error.code,
-      message: error.message,
+  const result = await saveWaitlistApplication(
+    parsed.application,
+    async (application) => {
+      const { error } = await admin
+        .from("season_zero_waitlist")
+        .insert(application);
+      return { error };
     });
-    return NextResponse.json(
-      { message: "We could not save your place. Please try again." },
-      { status: 500 },
-    );
+
+  if (result.databaseError) {
+    console.error("Waitlist insert failed", result.databaseError);
   }
 
-  return NextResponse.json(
-    {
-      joined: true,
-      message: "You’re on the Season Zero waitlist.",
-    },
-    { status: 201 },
-  );
+  return NextResponse.json(result.body, { status: result.status });
 }

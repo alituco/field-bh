@@ -1,0 +1,246 @@
+export const FIELD_STAGING_PROJECT_REF = "nfdkdhdevpstfspazbfn";
+export const FIELD_PRODUCTION_PROJECT_REF = "zjsjuuhborxrlmdcpvlj";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^[+()\d\s-]{7,30}$/;
+
+export const WAITLIST_INTERESTS = [
+  "SOLO_PLAYER",
+  "CLAN_PLAYER",
+  "CLAN_LEADER",
+] as const;
+
+export const WAITLIST_POSITIONS = [
+  "GOALKEEPER",
+  "DEFENDER",
+  "MIDFIELDER",
+  "ATTACKER",
+] as const;
+
+type FieldEnvironment = "staging" | "production";
+type WaitlistInterest = (typeof WAITLIST_INTERESTS)[number];
+type WaitlistPosition = (typeof WAITLIST_POSITIONS)[number];
+
+export type WaitlistApplication = {
+  full_name: string;
+  email: string;
+  age: number;
+  phone: string | null;
+  interest: WaitlistInterest;
+  preferred_position: WaitlistPosition | null;
+  source: "FIELD_BH";
+};
+
+export type WaitlistResponse = {
+  status: number;
+  body: {
+    joined?: boolean;
+    alreadyJoined?: boolean;
+    message?: string;
+  };
+  databaseError?: {
+    code: string | null;
+    message: string;
+  };
+};
+
+export type ParsedWaitlistApplication =
+  | {
+      ok: true;
+      application: WaitlistApplication | null;
+      response: WaitlistResponse | null;
+    }
+  | {
+      ok: false;
+      response: WaitlistResponse;
+    };
+
+export type WaitlistInsertResult = {
+  error: {
+    code?: string | null;
+    message?: string | null;
+  } | null;
+};
+
+export function assertWaitlistDatabaseTarget(
+  rawEnvironment: string | undefined,
+  rawSupabaseUrl: string | undefined,
+) {
+  const environment = rawEnvironment?.trim().toLowerCase();
+  if (environment !== "staging" && environment !== "production") {
+    throw new Error(
+      "FIELD_ENVIRONMENT must be explicitly set to staging or production.",
+    );
+  }
+
+  const expectedProjectRef =
+    environment === "staging"
+      ? FIELD_STAGING_PROJECT_REF
+      : FIELD_PRODUCTION_PROJECT_REF;
+
+  let url: URL;
+  try {
+    url = new URL(rawSupabaseUrl?.trim() ?? "");
+  } catch {
+    throw new Error("SUPABASE_URL must be a valid absolute URL.");
+  }
+
+  if (
+    url.protocol !== "https:" ||
+    url.hostname !== `${expectedProjectRef}.supabase.co` ||
+    url.port !== "" ||
+    url.username !== "" ||
+    url.password !== "" ||
+    url.pathname !== "/" ||
+    url.search !== "" ||
+    url.hash !== ""
+  ) {
+    throw new Error(
+      `The ${environment} waitlist must use Field ${capitalize(environment)}.`,
+    );
+  }
+
+  return {
+    environment: environment as FieldEnvironment,
+    projectRef: expectedProjectRef,
+    supabaseUrl: url.origin,
+  };
+}
+
+export function parseWaitlistApplication(
+  payload: unknown,
+): ParsedWaitlistApplication {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return invalid("Please check the form and try again.");
+  }
+
+  const body = payload as Record<string, unknown>;
+  const fullName = String(body.fullName ?? "").trim().replace(/\s+/g, " ");
+  const email = String(body.email ?? "").trim().toLowerCase();
+  const ageInput = String(body.age ?? "").trim();
+  const age = Number(ageInput);
+  const phone = String(body.phone ?? "").trim();
+  const interest = String(body.interest ?? "").trim().toUpperCase();
+  const position = String(body.position ?? "").trim().toUpperCase();
+  const website = String(body.website ?? "").trim();
+
+  // Silent success for the honeypot keeps automated submissions inexpensive.
+  if (website) {
+    return {
+      ok: true,
+      application: null,
+      response: {
+        status: 200,
+        body: { joined: true },
+      },
+    };
+  }
+
+  if (fullName.length < 2 || fullName.length > 100) {
+    return invalid("Enter your full name.");
+  }
+
+  if (
+    email.length > 254 ||
+    !EMAIL_PATTERN.test(email) ||
+    !isWaitlistInterest(interest)
+  ) {
+    return invalid("Enter a valid email and choose how you want to join.");
+  }
+
+  if (
+    !/^\d{1,3}$/.test(ageInput) ||
+    !Number.isInteger(age) ||
+    age < 12 ||
+    age > 100
+  ) {
+    return invalid("Enter an age between 12 and 100.");
+  }
+
+  if (phone && !PHONE_PATTERN.test(phone)) {
+    return invalid("Enter a valid phone number or leave it blank.");
+  }
+
+  let preferredPosition: WaitlistPosition | null = null;
+  if (position) {
+    if (!isWaitlistPosition(position)) {
+      return invalid("Choose a valid position or leave it blank.");
+    }
+    preferredPosition = position;
+  }
+
+  return {
+    ok: true,
+    application: {
+      full_name: fullName,
+      email,
+      age,
+      phone: phone || null,
+      interest,
+      preferred_position: preferredPosition,
+      source: "FIELD_BH",
+    },
+    response: null,
+  };
+}
+
+export async function saveWaitlistApplication(
+  application: WaitlistApplication,
+  insert: (application: WaitlistApplication) => Promise<WaitlistInsertResult>,
+): Promise<WaitlistResponse> {
+  const { error } = await insert(application);
+
+  if (error?.code === "23505") {
+    return {
+      status: 200,
+      body: {
+        joined: true,
+        alreadyJoined: true,
+        message: "You’re already on the Season Zero waitlist.",
+      },
+    };
+  }
+
+  if (error) {
+    return {
+      status: 500,
+      body: {
+        message: "We could not save your place. Please try again.",
+      },
+      databaseError: {
+        code: error.code ?? null,
+        message: error.message ?? "Unknown waitlist database error.",
+      },
+    };
+  }
+
+  return {
+    status: 201,
+    body: {
+      joined: true,
+      message: "You’re on the Season Zero waitlist.",
+    },
+  };
+}
+
+function invalid(message: string): ParsedWaitlistApplication {
+  return {
+    ok: false,
+    response: {
+      status: 400,
+      body: { message },
+    },
+  };
+}
+
+function isWaitlistInterest(value: string): value is WaitlistInterest {
+  return (WAITLIST_INTERESTS as readonly string[]).includes(value);
+}
+
+function isWaitlistPosition(value: string): value is WaitlistPosition {
+  return (WAITLIST_POSITIONS as readonly string[]).includes(value);
+}
+
+function capitalize(value: FieldEnvironment) {
+  return value[0].toUpperCase() + value.slice(1);
+}
