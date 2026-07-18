@@ -217,3 +217,32 @@ test("generic database failures keep details server-side and return a safe respo
   });
   assert.doesNotMatch(JSON.stringify(result.body), /internal database detail/);
 });
+
+test("Arabic waitlist parsing and persistence return Arabic user-facing messages", async () => {
+  const invalidAge = parseWaitlistApplication(
+    { ...basePayload, age: "11" },
+    "ar",
+  );
+  assert.equal(invalidAge.ok, false);
+  assert.deepEqual(invalidAge.response, {
+    status: 400,
+    body: { message: "اكتب عمر بين 12 و100." },
+  });
+
+  const parsed = parseWaitlistApplication(basePayload, "ar");
+  assert.equal(parsed.ok, true);
+  assert.ok(parsed.ok && parsed.application);
+
+  const saved = await saveWaitlistApplication(
+    parsed.application,
+    async () => ({ error: null }),
+    "ar",
+  );
+  assert.deepEqual(saved, {
+    status: 201,
+    body: {
+      joined: true,
+      message: "وصلنا طلبك.",
+    },
+  });
+});

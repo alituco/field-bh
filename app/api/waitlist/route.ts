@@ -5,6 +5,8 @@ import {
   assertWaitlistDeploymentTarget,
   parseWaitlistApplication,
   saveWaitlistApplication,
+  type WaitlistLocale,
+  waitlistMessages,
 } from "./waitlist-service";
 
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
@@ -16,6 +18,27 @@ type RateLimitEntry = {
 };
 
 const rateLimits = new Map<string, RateLimitEntry>();
+
+function requestLocale(request: NextRequest): WaitlistLocale {
+  return request.headers.get("accept-language")?.toLowerCase().startsWith("ar")
+    ? "ar"
+    : "en";
+}
+
+function submittedLocale(
+  payload: unknown,
+  fallback: WaitlistLocale,
+): WaitlistLocale {
+  if (
+    payload &&
+    typeof payload === "object" &&
+    !Array.isArray(payload) &&
+    (payload as Record<string, unknown>).locale === "ar"
+  ) {
+    return "ar";
+  }
+  return fallback;
+}
 
 function clientAddress(request: NextRequest) {
   return (
@@ -51,17 +74,16 @@ function isRateLimited(key: string) {
 }
 
 export async function POST(request: NextRequest) {
+  let locale = requestLocale(request);
+  let messages = waitlistMessages[locale];
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (contentLength > 16_384) {
-    return NextResponse.json(
-      { message: "Please check the form and try again." },
-      { status: 413 },
-    );
+    return NextResponse.json({ message: messages.invalid }, { status: 413 });
   }
 
   if (isRateLimited(clientAddress(request))) {
     return NextResponse.json(
-      { message: "Too many attempts. Please try again in a few minutes." },
+      { message: messages.rateLimited },
       { status: 429 },
     );
   }
@@ -81,7 +103,7 @@ export async function POST(request: NextRequest) {
       error instanceof Error ? error.message : error,
     );
     return NextResponse.json(
-      { message: "The waitlist is temporarily unavailable. Please try again." },
+      { message: messages.unavailable },
       { status: 503 },
     );
   }
@@ -89,7 +111,7 @@ export async function POST(request: NextRequest) {
   if (!serviceRoleKey) {
     console.error("Waitlist database service role is not configured.");
     return NextResponse.json(
-      { message: "The waitlist is temporarily unavailable. Please try again." },
+      { message: messages.unavailable },
       { status: 503 },
     );
   }
@@ -98,13 +120,12 @@ export async function POST(request: NextRequest) {
   try {
     payload = await request.json();
   } catch {
-    return NextResponse.json(
-      { message: "Please check the form and try again." },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: messages.invalid }, { status: 400 });
   }
 
-  const parsed = parseWaitlistApplication(payload);
+  locale = submittedLocale(payload, locale);
+  messages = waitlistMessages[locale];
+  const parsed = parseWaitlistApplication(payload, locale);
   if (!parsed.ok) {
     return NextResponse.json(parsed.response.body, {
       status: parsed.response.status,
@@ -130,7 +151,9 @@ export async function POST(request: NextRequest) {
         .from("season_zero_waitlist")
         .insert(application);
       return { error };
-    });
+    },
+    locale,
+  );
 
   if (result.databaseError) {
     console.error("Waitlist insert failed", result.databaseError);

@@ -21,6 +21,36 @@ type FieldEnvironment = "staging" | "production";
 type VercelEnvironment = "development" | "preview" | "production";
 type WaitlistInterest = (typeof WAITLIST_INTERESTS)[number];
 type WaitlistPosition = (typeof WAITLIST_POSITIONS)[number];
+export type WaitlistLocale = "en" | "ar";
+
+export const waitlistMessages = {
+  en: {
+    invalid: "Please check the form and try again.",
+    name: "Enter your full name.",
+    emailAndInterest: "Enter a valid email and choose how you want to join.",
+    age: "Enter an age between 12 and 100.",
+    phone: "Enter a valid phone number or leave it blank.",
+    position: "Choose a valid position or leave it blank.",
+    duplicate: "You’re already on the Season Zero waitlist.",
+    failed: "We could not save your place. Please try again.",
+    success: "You’re on the Season Zero waitlist.",
+    rateLimited: "Too many attempts. Please try again in a few minutes.",
+    unavailable: "The waitlist is temporarily unavailable. Please try again.",
+  },
+  ar: {
+    invalid: "راجع البيانات وحاول مرة ثانية.",
+    name: "اكتب اسمك الكامل.",
+    emailAndInterest: "اكتب إيميل صحيح واختَر شلون تبي تدخل.",
+    age: "اكتب عمر بين 12 و100.",
+    phone: "اكتب رقم صحيح أو خل الخانة فاضية.",
+    position: "اختَر مركز صحيح أو خل الخانة فاضية.",
+    duplicate: "إنت مسجل من قبل في قائمة الموسم التأسيسي.",
+    failed: "ما قدرنا نحفظ طلبك. حاول مرة ثانية.",
+    success: "وصلنا طلبك.",
+    rateLimited: "حاولت وايد. جرّب مرة ثانية بعد كم دقيقة.",
+    unavailable: "قائمة الانتظار مب متاحة الحين. حاول مرة ثانية.",
+  },
+} as const;
 
 export type WaitlistApplication = {
   full_name: string;
@@ -119,10 +149,7 @@ export function assertWaitlistDeploymentTarget(
   );
   const vercelEnvironment = rawVercelEnvironment?.trim().toLowerCase();
 
-  if (
-    vercelEnvironment &&
-    !isVercelEnvironment(vercelEnvironment)
-  ) {
+  if (vercelEnvironment && !isVercelEnvironment(vercelEnvironment)) {
     throw new Error("VERCEL_ENV is not a recognized deployment environment.");
   }
 
@@ -153,19 +180,29 @@ export function assertWaitlistDeploymentTarget(
 
 export function parseWaitlistApplication(
   payload: unknown,
+  locale: WaitlistLocale = "en",
 ): ParsedWaitlistApplication {
+  const messages = waitlistMessages[locale];
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return invalid("Please check the form and try again.");
+    return invalid(messages.invalid);
   }
 
   const body = payload as Record<string, unknown>;
-  const fullName = String(body.fullName ?? "").trim().replace(/\s+/g, " ");
-  const email = String(body.email ?? "").trim().toLowerCase();
+  const fullName = String(body.fullName ?? "")
+    .trim()
+    .replace(/\s+/g, " ");
+  const email = String(body.email ?? "")
+    .trim()
+    .toLowerCase();
   const ageInput = String(body.age ?? "").trim();
   const age = Number(ageInput);
   const phone = String(body.phone ?? "").trim();
-  const interest = String(body.interest ?? "").trim().toUpperCase();
-  const position = String(body.position ?? "").trim().toUpperCase();
+  const interest = String(body.interest ?? "")
+    .trim()
+    .toUpperCase();
+  const position = String(body.position ?? "")
+    .trim()
+    .toUpperCase();
   const website = String(body.website ?? "").trim();
 
   // Silent success for the honeypot keeps automated submissions inexpensive.
@@ -181,7 +218,7 @@ export function parseWaitlistApplication(
   }
 
   if (fullName.length < 2 || fullName.length > 100) {
-    return invalid("Enter your full name.");
+    return invalid(messages.name);
   }
 
   if (
@@ -189,7 +226,7 @@ export function parseWaitlistApplication(
     !EMAIL_PATTERN.test(email) ||
     !isWaitlistInterest(interest)
   ) {
-    return invalid("Enter a valid email and choose how you want to join.");
+    return invalid(messages.emailAndInterest);
   }
 
   if (
@@ -198,17 +235,17 @@ export function parseWaitlistApplication(
     age < 12 ||
     age > 100
   ) {
-    return invalid("Enter an age between 12 and 100.");
+    return invalid(messages.age);
   }
 
   if (phone && !PHONE_PATTERN.test(phone)) {
-    return invalid("Enter a valid phone number or leave it blank.");
+    return invalid(messages.phone);
   }
 
   let preferredPosition: WaitlistPosition | null = null;
   if (position) {
     if (!isWaitlistPosition(position)) {
-      return invalid("Choose a valid position or leave it blank.");
+      return invalid(messages.position);
     }
     preferredPosition = position;
   }
@@ -231,7 +268,9 @@ export function parseWaitlistApplication(
 export async function saveWaitlistApplication(
   application: WaitlistApplication,
   insert: (application: WaitlistApplication) => Promise<WaitlistInsertResult>,
+  locale: WaitlistLocale = "en",
 ): Promise<WaitlistResponse> {
+  const messages = waitlistMessages[locale];
   const { error } = await insert(application);
 
   if (error?.code === "23505") {
@@ -240,7 +279,7 @@ export async function saveWaitlistApplication(
       body: {
         joined: true,
         alreadyJoined: true,
-        message: "You’re already on the Season Zero waitlist.",
+        message: messages.duplicate,
       },
     };
   }
@@ -249,7 +288,7 @@ export async function saveWaitlistApplication(
     return {
       status: 500,
       body: {
-        message: "We could not save your place. Please try again.",
+        message: messages.failed,
       },
       databaseError: {
         code: error.code ?? null,
@@ -262,7 +301,7 @@ export async function saveWaitlistApplication(
     status: 201,
     body: {
       joined: true,
-      message: "You’re on the Season Zero waitlist.",
+      message: messages.success,
     },
   };
 }

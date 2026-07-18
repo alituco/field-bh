@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 36" role="img" aria-labelledby="title">
+  <title id="title">Field</title>
+  <path fill="#20d89b" d="M0 0h31v9H10v8h17v9H10v10H0V0Z"/>
+  <path fill="#fff" d="M31 0v9h-8l8-9Z" opacity=".94"/>
+</svg>

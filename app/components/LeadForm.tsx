@@ -2,12 +2,72 @@
 
 import { FormEvent, useState } from "react";
 
+import type { Locale } from "@/app/lib/i18n";
+
 type LeadFormProps = {
   kind: "player" | "venue";
+  locale?: Locale;
 };
 
-export function LeadForm({ kind }: LeadFormProps) {
+const formCopy = {
+  en: {
+    name: "Your name",
+    contact: "Email or phone",
+    joinAs: "I want to join as",
+    solo: "Solo player",
+    clanPlayer: "Clan player",
+    clanLeader: "Clan leader",
+    venue: "Venue name and area",
+    venuePlaceholder: "e.g. Saar, Riffa or Muharraq",
+    playerDetail: "Tell us about how you play",
+    venueDetail: "Tell us about your pitches and available hours",
+    playerPlaceholder: "Your position, age, usual area and who you play with.",
+    venueDetailPlaceholder:
+      "Pitch sizes, surface, location and the hours you want to fill.",
+    playerSubmit: "Send application",
+    venueSubmit: "Start a venue conversation",
+    idleNote:
+      "Submitting opens your email app so you can review the message before sending.",
+    submittedNote:
+      "Your email app should now be open. Review the message and press send.",
+    validation: "Complete every field before continuing.",
+    playerSubject: "Season Zero application",
+    venueSubject: "Venue partnership enquiry",
+    emailName: "Name",
+    emailContact: "Email or phone",
+    emailRole: "Application type",
+  },
+  ar: {
+    name: "اسمك",
+    contact: "الإيميل أو رقم الهاتف",
+    joinAs: "أبي أدخل كـ",
+    solo: "لاعب فردي",
+    clanPlayer: "لاعب مع فريق",
+    clanLeader: "كابتن فريق",
+    venue: "اسم الملعب والمنطقة",
+    venuePlaceholder: "مثال: سار، الرفاع، أو المحرق",
+    playerDetail: "قول لنا شلون تلعب",
+    venueDetail: "قول لنا عن ملاعبك والساعات المتاحة",
+    playerPlaceholder: "مركزك، عمرك، منطقتك، ومنو تلعب وياه.",
+    venueDetailPlaceholder:
+      "حجم الملاعب، الأرضية، الموقع، والساعات اللي تبون تعبّونها.",
+    playerSubmit: "قدّم طلبي",
+    venueSubmit: "ابدأ محادثة",
+    idleNote: "بنفتح تطبيق الإيميل عشان تراجع الرسالة وترسلها.",
+    submittedNote: "فتحنا تطبيق الإيميل. راجع الرسالة واضغط إرسال.",
+    validation: "كمّل كل البيانات قبل لا تواصل.",
+    playerSubject: "طلب الموسم التأسيسي",
+    venueSubject: "طلب شراكة ملعب",
+    emailName: "الاسم",
+    emailContact: "الإيميل أو رقم الهاتف",
+    emailRole: "نوع الطلب",
+  },
+} as const;
+
+export function LeadForm({ kind, locale = "en" }: LeadFormProps) {
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+  const copy = formCopy[locale];
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -16,69 +76,67 @@ export function LeadForm({ kind }: LeadFormProps) {
     const contact = String(data.get("contact") ?? "").trim();
     const detail = String(data.get("detail") ?? "").trim();
     const role = String(data.get("role") ?? "").trim();
+    if (!name || !contact || !detail || !role) {
+      setError(copy.validation);
+      return;
+    }
+
     const subject =
       kind === "player"
-        ? `Season Zero application — ${name}`
-        : `Venue partnership enquiry — ${name}`;
+        ? `${copy.playerSubject} — ${name}`
+        : `${copy.venueSubject} — ${name}`;
     const body = [
-      `Name: ${name}`,
-      `Email or phone: ${contact}`,
-      role ? `Application type: ${role}` : "",
+      `${copy.emailName}: ${name}`,
+      `${copy.emailContact}: ${contact}`,
+      role ? `${copy.emailRole}: ${role}` : "",
       "",
       detail,
     ]
       .filter(Boolean)
       .join("\n");
 
+    setError("");
     setSubmitted(true);
     window.location.href = `mailto:hello@field.bh?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   return (
-    <form className="lead-form" onSubmit={onSubmit}>
+    <form className="lead-form" noValidate onSubmit={onSubmit}>
       <div className="form-row">
         <label>
-          <span>Your name</span>
+          <span>{copy.name}</span>
           <input autoComplete="name" name="name" required />
         </label>
         <label>
-          <span>Email or phone</span>
+          <span>{copy.contact}</span>
           <input autoComplete="email" name="contact" required />
         </label>
       </div>
 
       {kind === "player" ? (
         <label>
-          <span>I want to join as</span>
-          <select defaultValue="Solo player" name="role">
-            <option>Solo player</option>
-            <option>Clan player</option>
-            <option>Clan leader</option>
+          <span>{copy.joinAs}</span>
+          <select defaultValue={copy.solo} name="role">
+            <option>{copy.solo}</option>
+            <option>{copy.clanPlayer}</option>
+            <option>{copy.clanLeader}</option>
           </select>
         </label>
       ) : (
         <label>
-          <span>Venue name and area</span>
-          <input
-            name="role"
-            placeholder="e.g. Saar, Riffa or Muharraq"
-            required
-          />
+          <span>{copy.venue}</span>
+          <input name="role" placeholder={copy.venuePlaceholder} required />
         </label>
       )}
 
       <label>
-        <span>
-          {kind === "player"
-            ? "Tell us about how you play"
-            : "Tell us about your pitches and available hours"}
-        </span>
+        <span>{kind === "player" ? copy.playerDetail : copy.venueDetail}</span>
         <textarea
           name="detail"
           placeholder={
             kind === "player"
-              ? "Your position, age, usual area and who you play with."
-              : "Pitch sizes, surface, location and the hours you want to fill."
+              ? copy.playerPlaceholder
+              : copy.venueDetailPlaceholder
           }
           required
           rows={5}
@@ -86,14 +144,18 @@ export function LeadForm({ kind }: LeadFormProps) {
       </label>
 
       <button className="button button-green form-submit" type="submit">
-        {kind === "player" ? "Send application" : "Start a venue conversation"}
-        <span aria-hidden="true">↗</span>
+        {kind === "player" ? copy.playerSubmit : copy.venueSubmit}
+        <span aria-hidden="true">{locale === "ar" ? "↖" : "↗"}</span>
       </button>
-      <p className="form-note">
-        {submitted
-          ? "Your email app should now be open. Review the message and press send."
-          : "Submitting opens your email app so you can review the message before sending."}
-      </p>
+      {error ? (
+        <p className="waitlist-error" role="alert">
+          {error}
+        </p>
+      ) : (
+        <p className="form-note">
+          {submitted ? copy.submittedNote : copy.idleNote}
+        </p>
+      )}
     </form>
   );
 }

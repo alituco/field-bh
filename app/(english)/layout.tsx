@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import "../globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://field.bh"),
@@ -42,7 +42,25 @@ export const metadata: Metadata = {
     images: ["/hero-match.webp"],
   },
   icons: {
-    icon: "/field-mark.svg",
+    icon: [
+      {
+        url: "/field-mark.svg",
+        type: "image/svg+xml",
+      },
+      {
+        url: "/favicon-32x32.png",
+        type: "image/png",
+        sizes: "32x32",
+      },
+    ],
+    shortcut: "/favicon-32x32.png",
+    apple: [
+      {
+        url: "/apple-touch-icon.png",
+        type: "image/png",
+        sizes: "180x180",
+      },
+    ],
   },
   appleWebApp: {
     capable: true,
