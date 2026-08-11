@@ -1,13 +1,22 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/about", "/waitlist", "/venues"];
+  const pages = [
+    "",
+    "/about",
+    "/waitlist",
+    "/venues",
+    "/privacy",
+    "/terms",
+    "/refunds",
+    "/pricing",
+  ];
 
   return pages.flatMap((path) => {
     const englishUrl = `https://field.bh${path}`;
     const arabicUrl = `https://field.bh/ar${path}`;
     const shared = {
-      lastModified: new Date("2026-07-18"),
+      lastModified: new Date("2026-08-11"),
       changeFrequency: path === "" ? ("weekly" as const) : ("monthly" as const),
       priority: path === "" ? 1 : 0.8,
       alternates: {

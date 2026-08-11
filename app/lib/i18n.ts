@@ -14,7 +14,7 @@ export const sharedCopy = {
       modes: "Solo & Clans",
       season: "Season Zero",
       venues: "For Venues",
-      about: "About",
+      about: "About Us",
       apply: "Apply for Season Zero",
     },
     mainNavigation: "Main navigation",
@@ -22,6 +22,12 @@ export const sharedCopy = {
     openNavigation: "Open navigation",
     footerLine: "Building the open football ladder. Starting in Bahrain.",
     footerDevelopment: "Private development · Bahrain",
+    footerExplore: "Explore",
+    footerInformation: "Information",
+    privacy: "Privacy Policy",
+    terms: "Terms and Conditions",
+    refunds: "Return and Refund Policy",
+    pricing: "Clear prices for the services",
   },
   ar: {
     nav: {
@@ -37,6 +43,12 @@ export const sharedCopy = {
     openNavigation: "افتح قائمة التنقل",
     footerLine: "نبني سلم كروي مفتوح. البداية من البحرين.",
     footerDevelopment: "تطوير خاص · البحرين",
+    footerExplore: "اكتشف فيلد",
+    footerInformation: "معلومات مهمة",
+    privacy: "سياسة الخصوصية",
+    terms: "الشروط والأحكام",
+    refunds: "سياسة الإرجاع والاسترجاع",
+    pricing: "أسعار الخدمات بوضوح",
   },
 } as const;
 
