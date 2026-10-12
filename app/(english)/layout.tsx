@@ -1,9 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import {
+  fieldrushAppMetadata,
+  fieldrushViewport,
+} from "../lib/fieldrush-app-metadata";
 import "../globals.css";
 import "../fieldrush-fonts.css";
 import "../fieldrush-page.css";
 
 export const metadata: Metadata = {
+  ...fieldrushAppMetadata,
   metadataBase: new URL("https://field.bh"),
   title: {
     default: "FIELD — Every Game Counts",
@@ -43,38 +48,9 @@ export const metadata: Metadata = {
       "An open football ladder; organized matches, trusted rankings and recorded games. Starting in Bahrain.",
     images: ["/hero-match.webp"],
   },
-  icons: {
-    icon: [
-      {
-        url: "/field-mark.svg",
-        type: "image/svg+xml",
-      },
-      {
-        url: "/favicon-32x32.png",
-        type: "image/png",
-        sizes: "32x32",
-      },
-    ],
-    shortcut: "/favicon-32x32.png",
-    apple: [
-      {
-        url: "/apple-touch-icon.png",
-        type: "image/png",
-        sizes: "180x180",
-      },
-    ],
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "FIELD",
-  },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#07110e",
-  viewportFit: "cover",
-};
+export const viewport: Viewport = fieldrushViewport;
 
 export default function RootLayout({
   children,
