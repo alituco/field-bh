@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { fieldrushSiteUrl } from "./lib/fieldrush-site-metadata";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://field.bh/sitemap.xml",
+    sitemap: `${fieldrushSiteUrl}/sitemap.xml`,
   };
 }

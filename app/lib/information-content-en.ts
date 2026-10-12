@@ -132,7 +132,7 @@ export const englishInformationPages: Record<InformationPageKey, InformationPage
         id: "rankings",
         title: "5. Results, ratings, and rankings",
         paragraphs: [
-          "Field may treat referee-verified or administratively reviewed match data as official. Player and clan ratings, divisions, rankings, statistics, and history are product records—not professional certifications, scouting guarantees, or promises of selection.",
+          "Field may treat referee-verified or administratively reviewed match data as official. Player and clan ratings, divisions, rankings, statistics, and history are product records, not professional certifications, scouting guarantees, or promises of selection.",
           "Field may correct errors, void corrupted results, recalibrate provisional rankings, or preserve an audit trail where evidence requires it. Season Zero rankings may be recalibrated before a later season.",
         ],
       },

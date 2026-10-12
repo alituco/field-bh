@@ -1,27 +1,7 @@
 import { FieldrushLanding } from "@/app/components/FieldrushLanding";
-import type { Metadata } from "next";
+import { fieldrushPageMetadata } from "@/app/lib/fieldrush-site-metadata";
 
-export const metadata: Metadata = {
-  title: { absolute: "Fieldrush — Every game counts" },
-  description:
-    "Ranked pickup soccer in Tempe. Join a 7v7 game, play with a referee, and make every game count.",
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: "Fieldrush — Every game counts",
-    description: "Ranked pickup soccer in Tempe. Every game counts.",
-    locale: "en_US",
-    url: "/",
-    type: "website",
-    siteName: "Fieldrush",
-    images: [],
-  },
-  twitter: {
-    card: "summary",
-    title: "Fieldrush — Every game counts",
-    description: "Ranked pickup soccer in Tempe. Every game counts.",
-    images: [],
-  },
-};
+export const metadata = fieldrushPageMetadata("/");
 
 export default function Home() {
   return <FieldrushLanding page="home" />;
