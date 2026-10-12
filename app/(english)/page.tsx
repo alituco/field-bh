@@ -4,11 +4,11 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: { absolute: "Fieldrush — Every game counts" },
   description:
-    "Ranked pickup soccer in Phoenix. Join a 7v7 game, play with a referee, and make every game count.",
+    "Ranked pickup soccer in Tempe. Join a 7v7 game, play with a referee, and make every game count.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Fieldrush — Every game counts",
-    description: "Ranked pickup soccer in Phoenix. Every game counts.",
+    description: "Ranked pickup soccer in Tempe. Every game counts.",
     locale: "en_US",
     url: "/",
     type: "website",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "Fieldrush — Every game counts",
-    description: "Ranked pickup soccer in Phoenix. Every game counts.",
+    description: "Ranked pickup soccer in Tempe. Every game counts.",
     images: [],
   },
 };
