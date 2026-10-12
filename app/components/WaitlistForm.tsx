@@ -2,88 +2,52 @@
 
 import { FormEvent, useState } from "react";
 
-import type { Locale } from "@/app/lib/i18n";
-
 type FormState =
   | { kind: "idle"; message: "" }
   | { kind: "loading"; message: "" }
   | { kind: "success"; message: string }
   | { kind: "error"; message: string };
 
-const copy = {
-  en: {
-    fullName: "Full name",
-    email: "Email",
-    age: "Age",
-    phone: "Mobile number",
-    optional: "Optional",
-    joinAs: "I want to join as",
-    solo: "Solo player",
-    clanPlayer: "Clan player",
-    clanLeader: "Clan leader",
-    position: "Position",
-    selectPosition: "Select a position",
-    goalkeeper: "Goalkeeper",
-    defender: "Defender",
-    midfielder: "Midfielder",
-    attacker: "Attacker",
-    website: "Website",
-    loading: "Joining…",
-    submit: "Join the waitlist",
-    note: "No spam. We’ll only contact you about Field and Season Zero.",
-    fallbackError: "We could not save your place. Please try again.",
-    success: "You’re on the Season Zero waitlist.",
-    successDetail:
-      "We’ll email you at the address you provided when Season Zero places open.",
-    errors: {
-      name: "Enter your full name.",
-      email: "Enter a valid email.",
-      age: "Enter an age between 12 and 100.",
-      phone: "Enter a valid phone number or leave it blank.",
-    },
-  },
-  ar: {
-    fullName: "الاسم الكامل",
-    email: "الإيميل",
-    age: "الفئة العمرية",
-    phone: "رقم واتساب",
-    optional: "اختياري",
-    joinAs: "أبي أدخل كـ",
-    solo: "لاعب فردي",
-    clanPlayer: "لاعب مع فريق",
-    clanLeader: "كابتن فريق",
-    position: "المركز المفضل",
-    selectPosition: "اختَر مركزك",
-    goalkeeper: "حارس",
-    defender: "مدافع",
-    midfielder: "وسط",
-    attacker: "مهاجم",
-    website: "الموقع الإلكتروني",
-    loading: "جاري إرسال الطلب…",
-    submit: "قدّم طلبي",
-    note: "تقديم الطلب ما يلزمك بأي دفع.",
-    fallbackError: "ما قدرنا نحفظ طلبك. حاول مرة ثانية.",
-    success: "وصلنا طلبك.",
-    successDetail:
-      "يعطيك العافية على تقديمك للموسم التأسيسي لفيلد. إذا اخترناك، بتوصلك دعوة خاصة على واتساب أو الإيميل.",
-    errors: {
-      name: "اكتب اسمك الكامل.",
-      email: "اكتب إيميل صحيح.",
-      age: "اكتب عمر بين 12 و100.",
-      phone: "اكتب رقم صحيح أو خل الخانة فاضية.",
-    },
+const text = {
+  fullName: "Full name",
+  email: "Email",
+  age: "Age",
+  phone: "Mobile number",
+  optional: "Optional",
+  joinAs: "I want to join as",
+  solo: "Solo player",
+  clanPlayer: "Clan player",
+  clanLeader: "Clan leader",
+  position: "Position",
+  selectPosition: "Select a position",
+  goalkeeper: "Goalkeeper",
+  defender: "Defender",
+  midfielder: "Midfielder",
+  attacker: "Attacker",
+  website: "Website",
+  loading: "Joining…",
+  submit: "Join the waitlist",
+  note: "No spam. We’ll only contact you about Field and Season Zero.",
+  fallbackError: "We could not save your place. Please try again.",
+  success: "You’re on the Season Zero waitlist.",
+  successDetail:
+    "We’ll email you at the address you provided when Season Zero places open.",
+  errors: {
+    name: "Enter your full name.",
+    email: "Enter a valid email.",
+    age: "Enter an age between 12 and 100.",
+    phone: "Enter a valid phone number or leave it blank.",
   },
 } as const;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+()\d\s-]{7,30}$/;
 
-export function WaitlistForm({ locale = "en" }: { locale?: Locale }) {
+export function WaitlistForm() {
   const [state, setState] = useState<FormState>({
     kind: "idle",
     message: "",
   });
-  const text = copy[locale];
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -116,7 +80,6 @@ export function WaitlistForm({ locale = "en" }: { locale?: Locale }) {
       const response = await fetch("/api/waitlist", {
         method: "POST",
         headers: {
-          "Accept-Language": locale,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -127,7 +90,6 @@ export function WaitlistForm({ locale = "en" }: { locale?: Locale }) {
           interest: data.get("interest"),
           position: data.get("position"),
           website: data.get("website"),
-          locale,
         }),
       });
       const result = (await response.json()) as { message?: string };
@@ -231,7 +193,7 @@ export function WaitlistForm({ locale = "en" }: { locale?: Locale }) {
         type="submit"
       >
         {state.kind === "loading" ? text.loading : text.submit}
-        <span aria-hidden="true">{locale === "ar" ? "←" : "→"}</span>
+        <span aria-hidden="true">→</span>
       </button>
 
       {state.kind === "error" ? (

@@ -1,49 +1,26 @@
 import { SiteFooter } from "@/app/components/SiteFooter";
 import { SiteHeader } from "@/app/components/SiteHeader";
 import { WaitlistForm } from "@/app/components/WaitlistForm";
-import { localizedPath, type Locale } from "@/app/lib/i18n";
 
-const copy = {
-  en: {
-    eyebrow: "FIELD SEASON ZERO",
-    heading: ["BE FIRST", "ON THE PITCH."],
-    hero: "Join the waitlist for organized, ranked and recorded football in Bahrain.",
-    facts: ["SEP 2026", "LIMITED PLACES", "SOLO + CLANS", "6V6 MATCHES"],
-    step: "SEASON ZERO WAITLIST",
-    sectionHeading: ["NO TEAM", "REQUIRED."],
-    intro:
-      "Join solo, with your clan or as a clan leader. We’ll contact selected players with the schedule and next steps.",
-    eligibility: [
-      "Players aged 16+",
-      "Solo and clan places",
-      "Organized matches in Bahrain",
-      "Provisional Season Zero rankings",
-    ],
-    notice:
-      "Joining the waitlist does not commit you to payment. Final schedule, venue and pilot pricing will be shared before you confirm.",
-    formEyebrow: "JOIN THE WAITLIST",
-    formHeading: "Save your place in under a minute.",
-  },
-  ar: {
-    eyebrow: "الموسم التأسيسي لفيلد",
-    heading: ["كن من أول", "لاعبين فيلد."],
-    hero: "ادخل تجربة خاصة لكرة قدم منظمة، مصنفة، ومسجلة في البحرين، وساعدنا نبنيها من البداية.",
-    facts: ["سبتمبر 2026", "أماكن محدودة", "لعب فردي + فرق", "6 ضد 6"],
-    step: "الموسم التأسيسي لفيلد",
-    sectionHeading: ["قول لنا", "شلون تلعب."],
-    intro:
-      "الطلب ياخذ أقل من دقيقتين. قول لنا مركزك، منطقتك، والأوقات اللي تناسبك. بنتواصل مع المختارين على واتساب أو الإيميل.",
-    eligibility: [
-      "الموسم التأسيسي للاعبين من عمر 18 سنة وفوق",
-      "أماكن للاعبين الفرديين والفرق",
-      "مباريات منظمة في البحرين",
-      "تصنيفات أولية للموسم التأسيسي",
-    ],
-    notice:
-      "تقديم الطلب ما يلزمك بأي دفع. بنرسل الجدول، الملعب، والسعر قبل ما تأكد مشاركتك.",
-    formEyebrow: "قدّم على الموسم التأسيسي",
-    formHeading: "قول لنا شلون تلعب.",
-  },
+const content = {
+  eyebrow: "FIELD SEASON ZERO",
+  heading: ["BE FIRST", "ON THE PITCH."],
+  hero: "Join the waitlist for organized, ranked and recorded football in Bahrain.",
+  facts: ["SEP 2026", "LIMITED PLACES", "SOLO + CLANS", "6V6 MATCHES"],
+  step: "SEASON ZERO WAITLIST",
+  sectionHeading: ["NO TEAM", "REQUIRED."],
+  intro:
+    "Join solo, with your clan or as a clan leader. We’ll contact selected players with the schedule and next steps.",
+  eligibility: [
+    "Players aged 16+",
+    "Solo and clan places",
+    "Organized matches in Bahrain",
+    "Provisional Season Zero rankings",
+  ],
+  notice:
+    "Joining the waitlist does not commit you to payment. Final schedule, venue and pilot pricing will be shared before you confirm.",
+  formEyebrow: "JOIN THE WAITLIST",
+  formHeading: "Save your place in under a minute.",
 } as const;
 
 function Lines({ value }: { value: readonly string[] }) {
@@ -55,13 +32,11 @@ function Lines({ value }: { value: readonly string[] }) {
   ));
 }
 
-export function WaitlistPageContent({ locale }: { locale: Locale }) {
-  const content = copy[locale];
-  const currentPath = localizedPath(locale, "/waitlist");
+export function WaitlistPageContent() {
 
   return (
     <>
-      <SiteHeader currentPath={currentPath} locale={locale} />
+      <SiteHeader />
       <main className="subpage">
         <section className="subpage-hero player-application-hero waitlist-hero">
           <div className="shell subpage-hero-grid">
@@ -103,12 +78,12 @@ export function WaitlistPageContent({ locale }: { locale: Locale }) {
                 <span>{content.formEyebrow}</span>
                 <strong>{content.formHeading}</strong>
               </div>
-              <WaitlistForm locale={locale} />
+              <WaitlistForm />
             </div>
           </div>
         </section>
       </main>
-      <SiteFooter currentPath={currentPath} locale={locale} />
+      <SiteFooter />
     </>
   );
 }

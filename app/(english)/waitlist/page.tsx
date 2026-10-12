@@ -1,14 +1,13 @@
 import { WaitlistPageContent } from "@/app/components/WaitlistPageContent";
-import { localizedMetadata } from "@/app/lib/i18n";
+import { pageMetadata } from "@/app/lib/fieldrush-site-metadata";
 
-export const metadata = localizedMetadata({
-  locale: "en",
-  englishPath: "/waitlist",
+export const metadata = pageMetadata({
+  path: "/waitlist",
   title: "Join the Season Zero Waitlist",
   description:
     "Join the waitlist for Field Season Zero, organized, ranked and recorded football in Bahrain.",
 });
 
 export default function WaitlistPage() {
-  return <WaitlistPageContent locale="en" />;
+  return <WaitlistPageContent />;
 }

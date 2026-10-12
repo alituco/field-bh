@@ -1,13 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { arabicInformationPages } from "../app/lib/information-content-ar.ts";
 import { englishInformationPages } from "../app/lib/information-content-en.ts";
 
-const informationPageCopy = {
-  en: englishInformationPages,
-  ar: arabicInformationPages,
-};
+const informationPageCopy = englishInformationPages;
 
 const informationPagePaths = {
   privacy: "/privacy",
@@ -18,20 +14,18 @@ const informationPagePaths = {
 
 const pages = ["privacy", "terms", "refunds", "pricing"];
 
-test("every public information page has complete English and Arabic copy", () => {
-  for (const locale of ["en", "ar"]) {
-    for (const page of pages) {
-      const content = informationPageCopy[locale][page];
-      assert.ok(content.title.length > 3, `${locale}/${page} needs a title`);
-      assert.ok(content.description.length > 20, `${locale}/${page} needs a description`);
-      assert.ok(content.sections.length >= 6, `${locale}/${page} needs complete sections`);
-      assert.ok(informationPagePaths[page].startsWith("/"));
-    }
+test("every public information page has complete English copy", () => {
+  for (const page of pages) {
+    const content = informationPageCopy[page];
+    assert.ok(content.title.length > 3, `${page} needs a title`);
+    assert.ok(content.description.length > 20, `${page} needs a description`);
+    assert.ok(content.sections.length >= 6, `${page} needs complete sections`);
+    assert.ok(informationPagePaths[page].startsWith("/"));
   }
 });
 
 test("public pricing matches the configured Season Zero standard prices", () => {
-  const pricing = informationPageCopy.en.pricing;
+  const pricing = informationPageCopy.pricing;
   assert.equal(pricing.summary?.[0].value, "3.000 BHD");
   assert.equal(pricing.summary?.[1].value, "20.000 BHD");
 
@@ -42,7 +36,7 @@ test("public pricing matches the configured Season Zero standard prices", () => 
 });
 
 test("refund summary exposes each standard cancellation band", () => {
-  const refunds = informationPageCopy.en.refunds.summary ?? [];
+  const refunds = informationPageCopy.refunds.summary ?? [];
   assert.deepEqual(
     refunds.map(({ label, value }) => ({ label, value })),
     [

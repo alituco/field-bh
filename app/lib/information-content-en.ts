@@ -22,12 +22,12 @@ export const englishInformationPages: Record<InformationPageKey, InformationPage
         title: "2. Information we collect",
         paragraphs: ["The information we collect depends on how you use Field."],
         bullets: [
-          "Waitlist and contact information: name, email, phone number, age, preferred position, participation interest, language, and venue-enquiry details.",
+          "Waitlist and contact information: name, email, phone number, age, preferred position, participation interest, and venue-enquiry details.",
           "Account and profile information: phone number, date of birth, display name, username, profile photo, playing position, clan membership, and settings.",
           "Football activity: bookings, attendance, parties, lineups, results, goals, assists, ratings, rankings, reliability history, reports, appeals, and support requests.",
           "Payment information: charge references, amount, currency, payment status, refunds, and Field Wallet records. Full card details are handled by our payment provider and are not intended to be stored by Field.",
           "Media: match recordings, highlights, clips, titles, privacy settings, and viewing activity.",
-          "Technical information: IP address, device and browser details, app diagnostics, security events, and the language preference stored on your device.",
+          "Technical information: IP address, device and browser details, app diagnostics, and security events.",
         ],
       },
       {

@@ -13,15 +13,23 @@ const shareImage = {
   alt: "Fieldrush. Every game counts. 7v7 · No team needed · Climb the ranks.",
 };
 
-export function fieldrushPageMetadata(path: "/" | "/about"): Metadata {
+export function pageMetadata({
+  path,
+  title,
+  description,
+}: {
+  path: string;
+  title: string;
+  description: string;
+}): Metadata {
   return {
     metadataBase: new URL(fieldrushSiteUrl),
-    title: { absolute: "Fieldrush" },
-    description: shareDescription,
+    title,
+    description,
     alternates: { canonical: path },
     openGraph: {
-      title: shareTitle,
-      description: shareDescription,
+      title,
+      description,
       locale: "en_US",
       url: path,
       type: "website",
@@ -30,9 +38,16 @@ export function fieldrushPageMetadata(path: "/" | "/about"): Metadata {
     },
     twitter: {
       card: "summary_large_image",
-      title: shareTitle,
-      description: shareDescription,
+      title,
+      description,
       images: [shareImage],
     },
+  };
+}
+
+export function fieldrushPageMetadata(path: "/" | "/about"): Metadata {
+  return {
+    ...pageMetadata({ path, title: shareTitle, description: shareDescription }),
+    title: { absolute: "Fieldrush" },
   };
 }
