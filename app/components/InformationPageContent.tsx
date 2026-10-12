@@ -2,33 +2,18 @@ import { SiteFooter } from "@/app/components/SiteFooter";
 import { SiteHeader } from "@/app/components/SiteHeader";
 import { informationPageCopy } from "@/app/lib/information-content";
 import type { InformationPageKey } from "@/app/lib/information-types";
-import { localizedPath, type Locale } from "@/app/lib/i18n";
 
-const labels = {
-  en: {
-    contents: "On this page",
-    contact: "Email Field",
-  },
-  ar: {
-    contents: "في هالصفحة",
-    contact: "راسل فيلد",
-  },
+const ui = {
+  contents: "On this page",
+  contact: "Email Field",
 } as const;
 
-export function InformationPageContent({
-  locale,
-  page,
-}: {
-  locale: Locale;
-  page: InformationPageKey;
-}) {
-  const content = informationPageCopy[locale][page];
-  const ui = labels[locale];
-  const currentPath = localizedPath(locale, `/${page}`);
+export function InformationPageContent({ page }: { page: InformationPageKey }) {
+  const content = informationPageCopy[page];
 
   return (
     <>
-      <SiteHeader currentPath={currentPath} locale={locale} />
+      <SiteHeader />
       <main className="information-page">
         <section className="information-hero">
           <div className="shell information-hero-inner">
@@ -97,14 +82,14 @@ export function InformationPageContent({
                   <p>{content.contactBody}</p>
                 </div>
                 <a className="button button-green" href="mailto:hello@field.bh">
-                  {ui.contact} <span>{locale === "ar" ? "←" : "→"}</span>
+                  {ui.contact} <span>→</span>
                 </a>
               </aside>
             </article>
           </div>
         </section>
       </main>
-      <SiteFooter currentPath={currentPath} locale={locale} />
+      <SiteFooter />
     </>
   );
 }

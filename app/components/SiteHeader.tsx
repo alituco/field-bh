@@ -1,31 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { LanguageSwitcher } from "@/app/components/LanguageSwitcher";
-import {
-  localizedPath,
-  localeRoot,
-  sharedCopy,
-  type Locale,
-} from "@/app/lib/i18n";
+import { siteCopy } from "@/app/lib/site-copy";
 
-export function SiteHeader({
-  tone = "light",
-  locale = "en",
-  currentPath = "/",
-}: {
-  tone?: "light" | "ink";
-  locale?: Locale;
-  currentPath?: string;
-}) {
-  const copy = sharedCopy[locale];
-  const root = localeRoot(locale);
+export function SiteHeader({ tone = "light" }: { tone?: "light" | "ink" }) {
+  const copy = siteCopy;
+  const root = "/";
   const navItems = [
     { href: `${root}#how-it-works`, label: copy.nav.how },
     { href: `${root}#solo-clans`, label: copy.nav.modes },
     { href: `${root}#season-zero`, label: copy.nav.season },
     { href: `${root}#venues`, label: copy.nav.venues },
-    { href: localizedPath(locale, "/about"), label: copy.nav.about },
+    { href: "/about", label: copy.nav.about },
   ];
 
   return (
@@ -52,15 +38,7 @@ export function SiteHeader({
         </nav>
 
         <div className="nav-actions">
-          <LanguageSwitcher
-            className="header-language-switcher"
-            currentPath={currentPath}
-            locale={locale}
-          />
-          <Link
-            className="button button-small button-dark"
-            href={localizedPath(locale, "/waitlist")}
-          >
+          <Link className="button button-small button-dark" href="/waitlist">
             {copy.nav.apply}
           </Link>
         </div>
@@ -76,15 +54,7 @@ export function SiteHeader({
                 {item.label}
               </Link>
             ))}
-            <LanguageSwitcher
-              className="mobile-language-switcher"
-              currentPath={currentPath}
-              locale={locale}
-            />
-            <Link
-              className="button button-dark"
-              href={localizedPath(locale, "/waitlist")}
-            >
+            <Link className="button button-dark" href="/waitlist">
               {copy.nav.apply}
             </Link>
           </nav>

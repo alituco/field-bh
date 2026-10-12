@@ -218,31 +218,33 @@ test("generic database failures keep details server-side and return a safe respo
   assert.doesNotMatch(JSON.stringify(result.body), /internal database detail/);
 });
 
-test("Arabic waitlist parsing and persistence return Arabic user-facing messages", async () => {
-  const invalidAge = parseWaitlistApplication(
-    { ...basePayload, age: "11" },
-    "ar",
-  );
+test("legacy language input cannot change messages or persisted waitlist fields", async () => {
+  const invalidAge = parseWaitlistApplication({
+    ...basePayload,
+    age: "11",
+    locale: "ar",
+  });
   assert.equal(invalidAge.ok, false);
   assert.deepEqual(invalidAge.response, {
     status: 400,
-    body: { message: "اكتب عمر بين 12 و100." },
+    body: { message: "Enter an age between 12 and 100." },
   });
 
-  const parsed = parseWaitlistApplication(basePayload, "ar");
+  const parsed = parseWaitlistApplication({ ...basePayload, locale: "ar" });
   assert.equal(parsed.ok, true);
   assert.ok(parsed.ok && parsed.application);
+  assert.equal(Object.hasOwn(parsed.application, "locale"), false);
+  assert.equal(Object.hasOwn(parsed.application, "language"), false);
 
   const saved = await saveWaitlistApplication(
     parsed.application,
     async () => ({ error: null }),
-    "ar",
   );
   assert.deepEqual(saved, {
     status: 201,
     body: {
       joined: true,
-      message: "وصلنا طلبك.",
+      message: "You’re on the Season Zero waitlist.",
     },
   });
 });

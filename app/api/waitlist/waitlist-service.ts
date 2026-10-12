@@ -21,35 +21,19 @@ type FieldEnvironment = "staging" | "production";
 type VercelEnvironment = "development" | "preview" | "production";
 type WaitlistInterest = (typeof WAITLIST_INTERESTS)[number];
 type WaitlistPosition = (typeof WAITLIST_POSITIONS)[number];
-export type WaitlistLocale = "en" | "ar";
 
 export const waitlistMessages = {
-  en: {
-    invalid: "Please check the form and try again.",
-    name: "Enter your full name.",
-    emailAndInterest: "Enter a valid email and choose how you want to join.",
-    age: "Enter an age between 12 and 100.",
-    phone: "Enter a valid phone number or leave it blank.",
-    position: "Choose a valid position or leave it blank.",
-    duplicate: "You’re already on the Season Zero waitlist.",
-    failed: "We could not save your place. Please try again.",
-    success: "You’re on the Season Zero waitlist.",
-    rateLimited: "Too many attempts. Please try again in a few minutes.",
-    unavailable: "The waitlist is temporarily unavailable. Please try again.",
-  },
-  ar: {
-    invalid: "راجع البيانات وحاول مرة ثانية.",
-    name: "اكتب اسمك الكامل.",
-    emailAndInterest: "اكتب إيميل صحيح واختَر شلون تبي تدخل.",
-    age: "اكتب عمر بين 12 و100.",
-    phone: "اكتب رقم صحيح أو خل الخانة فاضية.",
-    position: "اختَر مركز صحيح أو خل الخانة فاضية.",
-    duplicate: "إنت مسجل من قبل في قائمة الموسم التأسيسي.",
-    failed: "ما قدرنا نحفظ طلبك. حاول مرة ثانية.",
-    success: "وصلنا طلبك.",
-    rateLimited: "حاولت وايد. جرّب مرة ثانية بعد كم دقيقة.",
-    unavailable: "قائمة الانتظار مب متاحة الحين. حاول مرة ثانية.",
-  },
+  invalid: "Please check the form and try again.",
+  name: "Enter your full name.",
+  emailAndInterest: "Enter a valid email and choose how you want to join.",
+  age: "Enter an age between 12 and 100.",
+  phone: "Enter a valid phone number or leave it blank.",
+  position: "Choose a valid position or leave it blank.",
+  duplicate: "You’re already on the Season Zero waitlist.",
+  failed: "We could not save your place. Please try again.",
+  success: "You’re on the Season Zero waitlist.",
+  rateLimited: "Too many attempts. Please try again in a few minutes.",
+  unavailable: "The waitlist is temporarily unavailable. Please try again.",
 } as const;
 
 export type WaitlistApplication = {
@@ -180,9 +164,8 @@ export function assertWaitlistDeploymentTarget(
 
 export function parseWaitlistApplication(
   payload: unknown,
-  locale: WaitlistLocale = "en",
 ): ParsedWaitlistApplication {
-  const messages = waitlistMessages[locale];
+  const messages = waitlistMessages;
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return invalid(messages.invalid);
   }
@@ -268,9 +251,8 @@ export function parseWaitlistApplication(
 export async function saveWaitlistApplication(
   application: WaitlistApplication,
   insert: (application: WaitlistApplication) => Promise<WaitlistInsertResult>,
-  locale: WaitlistLocale = "en",
 ): Promise<WaitlistResponse> {
-  const messages = waitlistMessages[locale];
+  const messages = waitlistMessages;
   const { error } = await insert(application);
 
   if (error?.code === "23505") {

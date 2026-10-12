@@ -1,0 +1,21 @@
+export const siteCopy = {
+  nav: {
+    how: "How It Works",
+    modes: "Solo & Clans",
+    season: "Season Zero",
+    venues: "For Venues",
+    about: "About Us",
+    apply: "Apply for Season Zero",
+  },
+  mainNavigation: "Main navigation",
+  mobileNavigation: "Mobile navigation",
+  openNavigation: "Open navigation",
+  footerLine: "Building the open football ladder. Starting in Bahrain.",
+  footerDevelopment: "Private development · Bahrain",
+  footerExplore: "Explore",
+  footerInformation: "Information",
+  privacy: "Privacy Policy",
+  terms: "Terms and Conditions",
+  refunds: "Return and Refund Policy",
+  pricing: "Clear prices for the services",
+} as const;

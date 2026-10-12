@@ -1,23 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { LanguageSwitcher } from "@/app/components/LanguageSwitcher";
-import {
-  localizedPath,
-  localeRoot,
-  sharedCopy,
-  type Locale,
-} from "@/app/lib/i18n";
+import { siteCopy } from "@/app/lib/site-copy";
 
-export function SiteFooter({
-  locale = "en",
-  currentPath = "/",
-}: {
-  locale?: Locale;
-  currentPath?: string;
-}) {
-  const copy = sharedCopy[locale];
-  const root = localeRoot(locale);
+export function SiteFooter() {
+  const copy = siteCopy;
+  const root = "/";
 
   return (
     <footer className="site-footer">
@@ -47,21 +35,18 @@ export function SiteFooter({
             <Link href={`${root}#solo-clans`}>{copy.nav.modes}</Link>
             <Link href={`${root}#season-zero`}>{copy.nav.season}</Link>
             <Link href={`${root}#venues`}>{copy.nav.venues}</Link>
-            <Link href={localizedPath(locale, "/about")}>{copy.nav.about}</Link>
-            <Link href={localizedPath(locale, "/waitlist")}>
-              {copy.nav.apply}
-            </Link>
+            <Link href="/about">{copy.nav.about}</Link>
+            <Link href="/waitlist">{copy.nav.apply}</Link>
           </div>
           <div className="footer-links">
             <strong>{copy.footerInformation}</strong>
-            <Link href={localizedPath(locale, "/privacy")}>{copy.privacy}</Link>
-            <Link href={localizedPath(locale, "/terms")}>{copy.terms}</Link>
-            <Link href={localizedPath(locale, "/refunds")}>{copy.refunds}</Link>
-            <Link href={localizedPath(locale, "/pricing")}>{copy.pricing}</Link>
+            <Link href="/privacy">{copy.privacy}</Link>
+            <Link href="/terms">{copy.terms}</Link>
+            <Link href="/refunds">{copy.refunds}</Link>
+            <Link href="/pricing">{copy.pricing}</Link>
           </div>
         </nav>
         <div className="footer-meta">
-          <LanguageSwitcher currentPath={currentPath} locale={locale} />
           <span>{copy.footerDevelopment}</span>
           <a href="mailto:hello@field.bh" dir="ltr">
             hello@field.bh

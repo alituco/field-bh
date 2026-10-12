@@ -1,13 +1,12 @@
 import { InformationPageContent } from "@/app/components/InformationPageContent";
-import { localizedMetadata } from "@/app/lib/i18n";
+import { pageMetadata } from "@/app/lib/fieldrush-site-metadata";
 
-export const metadata = localizedMetadata({
-  locale: "en",
-  englishPath: "/terms",
+export const metadata = pageMetadata({
+  path: "/terms",
   title: "Terms and Conditions | Field",
   description: "The terms for using Field's website, app, organized matches, rankings, recordings, and related services.",
 });
 
 export default function TermsPage() {
-  return <InformationPageContent locale="en" page="terms" />;
+  return <InformationPageContent page="terms" />;
 }

@@ -1,7 +1,10 @@
-# FIELD public website
+# Fieldrush public website
 
-The public website for `field.bh`, covering the Field product, the Season Zero
+The public website for `fieldrush.gg`, covering Fieldrush, the Season Zero
 waitlist, and venue partnerships.
+
+The site serves English only. The former `/ar` routes and language switcher have
+been removed. Waitlist submissions and responses do not use a language field.
 
 ## Local development
 

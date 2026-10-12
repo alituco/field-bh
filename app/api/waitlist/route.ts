@@ -5,7 +5,6 @@ import {
   assertWaitlistDeploymentTarget,
   parseWaitlistApplication,
   saveWaitlistApplication,
-  type WaitlistLocale,
   waitlistMessages,
 } from "./waitlist-service";
 
@@ -18,27 +17,6 @@ type RateLimitEntry = {
 };
 
 const rateLimits = new Map<string, RateLimitEntry>();
-
-function requestLocale(request: NextRequest): WaitlistLocale {
-  return request.headers.get("accept-language")?.toLowerCase().startsWith("ar")
-    ? "ar"
-    : "en";
-}
-
-function submittedLocale(
-  payload: unknown,
-  fallback: WaitlistLocale,
-): WaitlistLocale {
-  if (
-    payload &&
-    typeof payload === "object" &&
-    !Array.isArray(payload) &&
-    (payload as Record<string, unknown>).locale === "ar"
-  ) {
-    return "ar";
-  }
-  return fallback;
-}
 
 function clientAddress(request: NextRequest) {
   return (
@@ -74,8 +52,7 @@ function isRateLimited(key: string) {
 }
 
 export async function POST(request: NextRequest) {
-  let locale = requestLocale(request);
-  let messages = waitlistMessages[locale];
+  const messages = waitlistMessages;
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (contentLength > 16_384) {
     return NextResponse.json({ message: messages.invalid }, { status: 413 });
@@ -123,9 +100,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: messages.invalid }, { status: 400 });
   }
 
-  locale = submittedLocale(payload, locale);
-  messages = waitlistMessages[locale];
-  const parsed = parseWaitlistApplication(payload, locale);
+  const parsed = parseWaitlistApplication(payload);
   if (!parsed.ok) {
     return NextResponse.json(parsed.response.body, {
       status: parsed.response.status,
@@ -152,7 +127,6 @@ export async function POST(request: NextRequest) {
         .insert(application);
       return { error };
     },
-    locale,
   );
 
   if (result.databaseError) {
