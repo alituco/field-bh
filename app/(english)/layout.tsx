@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "../globals.css";
+import "../fieldrush-fonts.css";
+import "../fieldrush-page.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://field.bh"),

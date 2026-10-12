@@ -1,14 +1,28 @@
-import { AboutPageContent } from "@/app/components/AboutPageContent";
-import { localizedMetadata } from "@/app/lib/i18n";
+import { FieldrushLanding } from "@/app/components/FieldrushLanding";
+import type { Metadata } from "next";
 
-export const metadata = localizedMetadata({
-  locale: "en",
-  englishPath: "/about",
-  title: "About Field",
+export const metadata: Metadata = {
+  title: { absolute: "About Fieldrush" },
   description:
-    "Field is building an open competitive football culture, starting in Bahrain and growing city by city.",
-});
+    "Learn about Fieldrush and its ranked pickup soccer community in Phoenix.",
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About Fieldrush",
+    description: "Learn about Fieldrush and its ranked pickup soccer community in Phoenix.",
+    locale: "en_US",
+    url: "/about",
+    type: "website",
+    siteName: "Fieldrush",
+    images: [],
+  },
+  twitter: {
+    card: "summary",
+    title: "About Fieldrush",
+    description: "Learn about Fieldrush and its ranked pickup soccer community in Phoenix.",
+    images: [],
+  },
+};
 
 export default function AboutPage() {
-  return <AboutPageContent locale="en" />;
+  return <FieldrushLanding page="about" />;
 }

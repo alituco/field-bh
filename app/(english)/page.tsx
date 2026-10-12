@@ -1,14 +1,28 @@
-import { MarketingHome } from "@/app/components/MarketingHome";
-import { localizedMetadata } from "@/app/lib/i18n";
+import { FieldrushLanding } from "@/app/components/FieldrushLanding";
+import type { Metadata } from "next";
 
-export const metadata = localizedMetadata({
-  locale: "en",
-  englishPath: "/",
-  title: "FIELD — Every Game Counts",
+export const metadata: Metadata = {
+  title: { absolute: "Fieldrush — Every game counts" },
   description:
-    "Field is building an open football ladder; organized matches, trusted rankings and recorded games. Starting in Bahrain.",
-});
+    "Ranked pickup soccer in Phoenix. Join a 7v7 game, play with a referee, and make every game count.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Fieldrush — Every game counts",
+    description: "Ranked pickup soccer in Phoenix. Every game counts.",
+    locale: "en_US",
+    url: "/",
+    type: "website",
+    siteName: "Fieldrush",
+    images: [],
+  },
+  twitter: {
+    card: "summary",
+    title: "Fieldrush — Every game counts",
+    description: "Ranked pickup soccer in Phoenix. Every game counts.",
+    images: [],
+  },
+};
 
 export default function Home() {
-  return <MarketingHome locale="en" />;
+  return <FieldrushLanding page="home" />;
 }
