@@ -4,11 +4,11 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: { absolute: "About Fieldrush" },
   description:
-    "Learn about Fieldrush and its ranked pickup soccer community in Phoenix.",
+    "Learn about Fieldrush and its ranked pickup soccer community in Tempe.",
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About Fieldrush",
-    description: "Learn about Fieldrush and its ranked pickup soccer community in Phoenix.",
+    description: "Learn about Fieldrush and its ranked pickup soccer community in Tempe.",
     locale: "en_US",
     url: "/about",
     type: "website",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "About Fieldrush",
-    description: "Learn about Fieldrush and its ranked pickup soccer community in Phoenix.",
+    description: "Learn about Fieldrush and its ranked pickup soccer community in Tempe.",
     images: [],
   },
 };
