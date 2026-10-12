@@ -83,8 +83,8 @@ export function LeadForm({ kind, locale = "en" }: LeadFormProps) {
 
     const subject =
       kind === "player"
-        ? `${copy.playerSubject} — ${name}`
-        : `${copy.venueSubject} — ${name}`;
+        ? `${copy.playerSubject}: ${name}`
+        : `${copy.venueSubject}: ${name}`;
     const body = [
       `${copy.emailName}: ${name}`,
       `${copy.emailContact}: ${contact}`,

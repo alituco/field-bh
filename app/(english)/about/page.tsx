@@ -1,27 +1,7 @@
 import { FieldrushLanding } from "@/app/components/FieldrushLanding";
-import type { Metadata } from "next";
+import { fieldrushPageMetadata } from "@/app/lib/fieldrush-site-metadata";
 
-export const metadata: Metadata = {
-  title: { absolute: "About Fieldrush" },
-  description:
-    "Learn about Fieldrush and its ranked pickup soccer community in Tempe.",
-  alternates: { canonical: "/about" },
-  openGraph: {
-    title: "About Fieldrush",
-    description: "Learn about Fieldrush and its ranked pickup soccer community in Tempe.",
-    locale: "en_US",
-    url: "/about",
-    type: "website",
-    siteName: "Fieldrush",
-    images: [],
-  },
-  twitter: {
-    card: "summary",
-    title: "About Fieldrush",
-    description: "Learn about Fieldrush and its ranked pickup soccer community in Tempe.",
-    images: [],
-  },
-};
+export const metadata = fieldrushPageMetadata("/about");
 
 export default function AboutPage() {
   return <FieldrushLanding page="about" />;

@@ -3,23 +3,24 @@ import {
   fieldrushAppMetadata,
   fieldrushViewport,
 } from "../lib/fieldrush-app-metadata";
+import { fieldrushSiteUrl } from "../lib/fieldrush-site-metadata";
 import "../globals.css";
 
 export const metadata: Metadata = {
   ...fieldrushAppMetadata,
-  metadataBase: new URL("https://field.bh"),
+  metadataBase: new URL(fieldrushSiteUrl),
   title: {
-    default: "فيلد — كل مباراة تحسب",
+    default: "فيلد: كل مباراة تحسب",
     template: "%s · فيلد",
   },
   description:
     "كرة قدم منظمة ومصنفة ومسجلة في البحرين. انضم كلاعب فردي أو مع فريقك، وابنِ تصنيفك، وقدّم للموسم التأسيسي لفيلد.",
   openGraph: {
-    title: "فيلد — كل مباراة تحسب",
+    title: "فيلد: كل مباراة تحسب",
     description: "كرة قدم منظمة ومصنفة ومسجلة في البحرين. البداية من البحرين.",
     type: "website",
     locale: "ar_BH",
-    url: "https://field.bh/ar",
+    url: "/ar",
     siteName: "FIELD",
     images: [
       {
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "فيلد — كل مباراة تحسب",
+    title: "فيلد: كل مباراة تحسب",
     description: "كرة قدم منظمة ومصنفة ومسجلة في البحرين. البداية من البحرين.",
     images: ["/hero-match.webp"],
   },

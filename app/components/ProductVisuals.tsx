@@ -191,7 +191,7 @@ export function MatchPreview({ locale = "en" }: { locale?: Locale }) {
           <i className="white-team" />
           <span>{copy.white}</span>
         </div>
-        <strong dir="ltr">5 — 3</strong>
+        <strong dir="ltr">5 - 3</strong>
         <div>
           <i className="black-team" />
           <span>{copy.black}</span>

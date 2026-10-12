@@ -4,7 +4,7 @@ import { localizedMetadata } from "@/app/lib/i18n";
 export const metadata = localizedMetadata({
   locale: "ar",
   englishPath: "/",
-  title: "فيلد — كل مباراة تحسب",
+  title: "فيلد: كل مباراة تحسب",
   description:
     "كرة قدم منظمة ومصنفة ومسجلة في البحرين. انضم كلاعب فردي أو مع فريقك، وابنِ تصنيفك، وقدّم للموسم التأسيسي لفيلد.",
 });

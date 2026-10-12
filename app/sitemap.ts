@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { fieldrushSiteUrl } from "./lib/fieldrush-site-metadata";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
@@ -13,8 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   return pages.flatMap((path) => {
-    const englishUrl = `https://field.bh${path}`;
-    const arabicUrl = `https://field.bh/ar${path}`;
+    const englishUrl = `${fieldrushSiteUrl}${path}`;
+    const arabicUrl = `${fieldrushSiteUrl}/ar${path}`;
     const shared = {
       lastModified: new Date("2026-08-11"),
       changeFrequency: path === "" ? ("weekly" as const) : ("monthly" as const),
