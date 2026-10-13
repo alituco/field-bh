@@ -165,7 +165,7 @@ test("preferred position stays optional and normalized applications keep the DB 
   });
 });
 
-test("duplicate waitlist inserts preserve the friendly idempotent response", async () => {
+test("confirmed existing applications preserve the friendly idempotent response", async () => {
   const parsed = parseWaitlistApplication(basePayload);
   assert.equal(parsed.ok, true);
   assert.ok(parsed.ok && parsed.application);
@@ -173,10 +173,8 @@ test("duplicate waitlist inserts preserve the friendly idempotent response", asy
   const result = await saveWaitlistApplication(
     parsed.application,
     async () => ({
-      error: {
-        code: "23505",
-        message: "duplicate key value violates unique constraint",
-      },
+      data: { status: "already_joined" },
+      error: null,
     }),
   );
 
@@ -238,7 +236,7 @@ test("legacy language input cannot change messages or persisted waitlist fields"
 
   const saved = await saveWaitlistApplication(
     parsed.application,
-    async () => ({ error: null }),
+    async () => ({ data: { status: "saved" }, error: null }),
   );
   assert.deepEqual(saved, {
     status: 201,
@@ -247,4 +245,31 @@ test("legacy language input cannot change messages or persisted waitlist fields"
       message: "You’re on the Season Zero waitlist.",
     },
   });
+});
+
+
+test("a launch-first promotion confirmed by the RPC counts as a saved player application", async () => {
+  const parsed = parseWaitlistApplication(basePayload);
+  assert.ok(parsed.ok && parsed.application);
+  const saved = await saveWaitlistApplication(parsed.application, async () => ({
+    data: { status: "saved" }, error: null,
+  }));
+  assert.equal(saved.status, 201);
+  assert.equal(saved.body.joined, true);
+  assert.equal(saved.body.alreadyJoined, undefined);
+});
+
+test("unexpected RPC payloads and unhandled unique errors never claim application success", async () => {
+  const parsed = parseWaitlistApplication(basePayload);
+  assert.ok(parsed.ok && parsed.application);
+  for (const result of [
+    { data: null, error: null }, { data: {}, error: null },
+    { data: { status: "unknown" }, error: null },
+    { data: { status: "saved" }, error: { code: "23505", message: "private detail" } },
+  ]) {
+    const saved = await saveWaitlistApplication(parsed.application, async () => result);
+    assert.equal(saved.status, 500);
+    assert.equal(saved.body.joined, undefined);
+    assert.doesNotMatch(JSON.stringify(saved.body), /private detail/);
+  }
 });

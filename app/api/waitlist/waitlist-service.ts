@@ -71,6 +71,7 @@ export type ParsedWaitlistApplication =
     };
 
 export type WaitlistInsertResult = {
+  data?: unknown;
   error: {
     code?: string | null;
     message?: string | null;
@@ -250,12 +251,14 @@ export function parseWaitlistApplication(
 
 export async function saveWaitlistApplication(
   application: WaitlistApplication,
-  insert: (application: WaitlistApplication) => Promise<WaitlistInsertResult>,
+  persist: (application: WaitlistApplication) => Promise<WaitlistInsertResult>,
 ): Promise<WaitlistResponse> {
   const messages = waitlistMessages;
-  const { error } = await insert(application);
+  const { data, error } = await persist(application);
+  const savedStatus = data && typeof data === "object" && !Array.isArray(data)
+    ? (data as Record<string, unknown>).status : null;
 
-  if (error?.code === "23505") {
+  if (!error && savedStatus === "already_joined") {
     return {
       status: 200,
       body: {
@@ -266,15 +269,15 @@ export async function saveWaitlistApplication(
     };
   }
 
-  if (error) {
+  if (error || savedStatus !== "saved") {
     return {
       status: 500,
       body: {
         message: messages.failed,
       },
       databaseError: {
-        code: error.code ?? null,
-        message: error.message ?? "Unknown waitlist database error.",
+        code: error?.code ?? null,
+        message: error?.message ?? "The database did not confirm the waitlist save.",
       },
     };
   }

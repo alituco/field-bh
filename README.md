@@ -54,7 +54,10 @@ or position. The table records:
 
 Repeated submissions keep the original consent details. If an address already
 has a full waitlist application, the RPC adds launch consent to that same record
-without replacing its applicant details, source, or admin status. A durable
+without replacing its applicant details, source, or admin status. If a launch
+subscriber later completes a player application, the companion
+`save_waitlist_application` RPC upgrades that same row and preserves launch
+consent, first placement, and admin status. A durable
 15-minute database rate limit is shared across server instances. Its temporary
 buckets contain keyed IP hashes, not raw addresses or email addresses. The route
 also bounds requests, checks origin, uses a honeypot, and times out database
