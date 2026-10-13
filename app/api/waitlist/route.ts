@@ -122,15 +122,20 @@ export async function POST(request: NextRequest) {
   const result = await saveWaitlistApplication(
     parsed.application,
     async (application) => {
-      const { error } = await admin
-        .from("season_zero_waitlist")
-        .insert(application);
-      return { error };
+      const { data, error } = await admin.rpc("save_waitlist_application", {
+        p_full_name: application.full_name,
+        p_email: application.email,
+        p_phone: application.phone,
+        p_age: application.age,
+        p_preferred_position: application.preferred_position,
+        p_interest: application.interest,
+      });
+      return { data, error };
     },
   );
 
   if (result.databaseError) {
-    console.error("Waitlist insert failed", result.databaseError);
+    console.error("Waitlist save failed", { code: result.databaseError.code });
   }
 
   return NextResponse.json(result.body, { status: result.status });

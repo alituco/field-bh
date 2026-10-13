@@ -34,75 +34,73 @@ npm run build:cloudflare
 
 ## Launch updates signup
 
-The landing page forms submit to `POST /api/launch-updates`. Signing up saves an
-email address for future launch updates in a dedicated Resend segment. The route
-does not send a welcome email or any other email.
+The four landing page forms submit to `POST /api/launch-updates`. The server saves
+email-only interest in the existing private `public.season_zero_waitlist` table
+in **Field Production**. This is the same table read by the production admin's
+**Interest** section and the older waitlist route. There is one real signup list.
+Saving a signup does not send an email or contact an email provider.
 
-The stored signup details are:
+The server calls the service-role-only `save_launch_update` RPC introduced by
+`alituco/field-v2` migration
+`20261012000600_capture_fieldrush_launch_interest.sql`. New launch entries have
+`interest=LAUNCH_UPDATES`, `source=FIELDRUSH_GG`, and no invented name, phone, age,
+or position. The table records:
 
-- Email address.
-- `fieldrush_consented_at`: the original signup time, as an ISO timestamp string.
-- `fieldrush_signup_source`: one of `desktop-hero`, `desktop-footer`,
-  `mobile-hero`, or `mobile-footer`.
+- A unique, normalized email address.
+- `launch_updates_consented_at`: the original launch signup time.
+- `launch_updates_consent_version`: `launch-updates-v1` for this privacy notice.
+- `signup_placement`: `desktop-hero`, `desktop-footer`, `mobile-hero`, or
+  `mobile-footer`.
 
-Repeated submissions reuse the contact, retain its original signup details, and
-preserve an existing global unsubscribe. The route validates submissions, checks
-their origin, uses a honeypot, and limits repeated requests. Email addresses and
-provider credentials are not written to application logs.
+Repeated submissions keep the original consent details. If an address already
+has a full waitlist application, the RPC adds launch consent to that same record
+without replacing its applicant details, source, or admin status. If a launch
+subscriber later completes a player application, the companion
+`save_waitlist_application` RPC upgrades that same row and preserves launch
+consent, first placement, and admin status. A durable
+15-minute database rate limit is shared across server instances. Its temporary
+buckets contain keyed IP hashes, not raw addresses or email addresses. The route
+also bounds requests, checks origin, uses a honeypot, and times out database
+requests. Success is returned only after the save transaction succeeds.
 
-### Activate production collection
+### Production rollout
 
-1. In the production Resend account, create a new segment named **Fieldrush Launch
-   Updates** and copy its segment ID. Keep signup and segment automations disabled
-   so creating a contact cannot trigger a welcome email.
-2. Create these two custom contact properties before accepting signups. Both must
-   have the **string** type: `fieldrush_consented_at` and
-   `fieldrush_signup_source`.
-3. Create a server API key with **Full access** (`full_access`) permission; a
-   sending-only key cannot manage Contacts. Configure `RESEND_API_KEY` and `RESEND_FIELDRUSH_SEGMENT_ID` in
-   Vercel's **Production** environment only. Use the ID from step 1. These are
-   server-only variables; do not add a `NEXT_PUBLIC_` prefix.
-4. Deploy the change after setting the variables.
-5. Submit an email address you control through the deployed page. Verify it
-   appears in the **Fieldrush Launch Updates** segment with both properties.
-   Submit that address again and verify there is still one contact and its
-   original properties remain. Confirm that no email was sent.
+1. Review and deploy the paired `field-v2` migration through the repository's
+   staging and protected production deployment gates.
+2. Deploy the paired referee/admin changes. Production admin reads the same
+   Field Production table; the **Launch updates** filter includes existing
+   applicants who also signed up for updates.
+3. In the Vercel site's **Production** environment set:
 
-Production activation requires this deployed check with real credentials. Local
-tests alone do not verify that Resend actually stores a contact. The route does
-not call Resend during a build and reports an unavailable signup if its required
-configuration is missing.
+   ```dotenv
+   FIELD_ENVIRONMENT=production
+   SUPABASE_URL=https://zjsjuuhborxrlmdcpvlj.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=<existing production server key>
+   ALLOW_TEST_LAUNCH_SIGNUPS=false
+   ```
 
-Resend's [Create Contact API](https://resend.com/docs/api-reference/contacts/create-contact)
-documents contact properties, segment membership, and global unsubscribe status.
-Use the [contact properties guide](https://resend.com/docs/dashboard/contacts/properties)
-and [segment management guide](https://resend.com/docs/dashboard/contacts/manage-segments)
-for dashboard setup.
+   Use a Supabase legacy service-role JWT or secret API key. The key stays on the
+   server. Vercel supplies `VERCEL_ENV=production`; do not override it.
+4. Deploy this site after configuring those values. Missing configuration or
+   migration returns temporary unavailability and never claims to save an email.
+5. Submit an address you control from the deployed form, confirm it appears in
+   production admin **Interest**, submit it again, and confirm there is one row
+   with the original consent time and placement. No email should be sent.
 
-### Preview and local collection
+### Preview and local testing
 
-Leave signup disabled by keeping Resend preview variables empty, or configure
-`RESEND_PREVIEW_API_KEY` and `RESEND_PREVIEW_FIELDRUSH_SEGMENT_ID` from a separate
-Resend account used only for testing. Create the same two string properties and
-a test Fieldrush segment there. Scope those variables to Vercel **Preview** and
-**Development**, or place them in an untracked `.env.local`.
-
-Resend contacts and their unsubscribe status are global within an account, so a
-different segment in the production account does not isolate preview writes.
-Preview and local requests only use the preview variable pair. The production
-pair is selected only when Vercel supplies `VERCEL_ENV=production`; do not set
-`VERCEL_ENV` manually in `.env.local`.
+Collection is disabled by default in Preview and Development even if database
+credentials exist. For an intentional isolated test, set
+`ALLOW_TEST_LAUNCH_SIGNUPS=true`, `FIELD_ENVIRONMENT=staging`, and the exact Field
+Staging URL and its server key. Test addresses belong only in staging. Preview
+and local deployments can never use the production signup database.
 
 ### Manage the list
 
-The signup privacy notice is at `/privacy`. Handle list removal requests sent to
-`hello@fieldrush.gg` by removing the address from the Fieldrush segment and its
-Fieldrush signup properties. Review other segment memberships before deleting
-an account-wide contact, and retain unsubscribe preferences where needed.
-
-Before sending future launch updates, configure and verify the sending domain
-and an unsubscribe mechanism. Sending launch emails is a separate activation
-step.
+The signup privacy notice is at `/privacy`. Removal requests go to
+`hello@fieldrush.gg`. The existing admin remains restricted to active admin
+accounts. Before sending future launch updates, implement delivery and
+unsubscribe handling against this canonical production list.
 
 ## Legacy Season Zero waitlist configuration
 
