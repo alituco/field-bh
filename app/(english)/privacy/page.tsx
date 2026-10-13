@@ -1,12 +1,13 @@
-import { InformationPageContent } from "@/app/components/InformationPageContent";
+import { FieldrushPrivacyContent } from "@/app/components/FieldrushPrivacyContent";
 import { pageMetadata } from "@/app/lib/fieldrush-site-metadata";
 
 export const metadata = pageMetadata({
   path: "/privacy",
-  title: "Privacy Policy | Field",
-  description: "How Field collects, uses, protects, and shares personal data across its website, app, matches, payments, and recordings.",
+  title: "Launch Updates Privacy | Fieldrush",
+  description:
+    "How Fieldrush stores and uses your email when you sign up for launch updates.",
 });
 
 export default function PrivacyPage() {
-  return <InformationPageContent page="privacy" />;
+  return <FieldrushPrivacyContent />;
 }
