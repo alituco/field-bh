@@ -28,6 +28,6 @@ export function withFieldrushLinks(markup: string) {
   return markup.replace(
     /<span style="([^"]*)">(Privacy|Contact)<\/span>/g,
     (_span, style: string, label: string) =>
-      `<a href="${label === "Privacy" ? "/privacy" : "mailto:hello@fieldrush.app"}" style="${style};text-decoration:none">${label}</a>`,
+      `<a href="${label === "Privacy" ? "/privacy" : "mailto:hello@fieldrush.gg"}" style="${style};text-decoration:none">${label}</a>`,
   );
 }

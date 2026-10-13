@@ -15,7 +15,7 @@ export function FieldrushPrivacyContent() {
           <nav aria-label="Main navigation">
             <Link href="/">Home</Link>
             <Link href="/about">About</Link>
-            <a href="mailto:hello@fieldrush.app">Contact</a>
+            <a href="mailto:hello@fieldrush.gg">Contact</a>
           </nav>
         </div>
       </header>
@@ -75,7 +75,7 @@ export function FieldrushPrivacyContent() {
             <p>
               We keep signup details while managing the launch updates list. You can
               ask us to remove your email by contacting{" "}
-              <a href="mailto:hello@fieldrush.app">hello@fieldrush.app</a> from the
+              <a href="mailto:hello@fieldrush.gg">hello@fieldrush.gg</a> from the
               address you signed up with.
             </p>
             <p>
@@ -88,7 +88,7 @@ export function FieldrushPrivacyContent() {
 
         <div className="fieldrush-privacy-contact">
           <h2>Need help with your signup?</h2>
-          <a href="mailto:hello@fieldrush.app">Email hello@fieldrush.app</a>
+          <a href="mailto:hello@fieldrush.gg">Email hello@fieldrush.gg</a>
         </div>
       </main>
 
