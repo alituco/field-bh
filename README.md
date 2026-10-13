@@ -96,7 +96,7 @@ pair is selected only when Vercel supplies `VERCEL_ENV=production`; do not set
 ### Manage the list
 
 The signup privacy notice is at `/privacy`. Handle list removal requests sent to
-`hello@fieldrush.app` by removing the address from the Fieldrush segment and its
+`hello@fieldrush.gg` by removing the address from the Fieldrush segment and its
 Fieldrush signup properties. Review other segment memberships before deleting
 an account-wide contact, and retain unsubscribe preferences where needed.
 
@@ -143,4 +143,4 @@ and authenticated clients have no direct table access.
 ## Contact
 
 The Fieldrush landing page, About page, and signup privacy notice use
-`hello@fieldrush.app`. Older Season Zero and venue content uses `hello@field.bh`.
+`hello@fieldrush.gg`. Older Season Zero and venue content uses `hello@field.bh`.
