@@ -1,0 +1,197 @@
+.fieldrush-privacy-page {
+  min-height: 100dvh;
+  background: #faf7ef;
+  color: #22301f;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.fieldrush-privacy-shell {
+  width: min(960px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.fieldrush-privacy-skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 50;
+  transform: translateY(-180%);
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #faf7ef;
+  color: #10201a;
+}
+
+.fieldrush-privacy-skip:focus {
+  transform: translateY(0);
+}
+
+.fieldrush-privacy-page a:focus-visible {
+  outline: 3px solid #8ca95c;
+  outline-offset: 5px;
+}
+
+.fieldrush-privacy-header {
+  background: #10201a;
+  color: #faf7ef;
+}
+
+.fieldrush-privacy-header .fieldrush-privacy-shell {
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.fieldrush-privacy-brand {
+  font: 800 28px/1 "Outfit", sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.fieldrush-privacy-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fieldrush-privacy-header nav a {
+  padding-block: 12px;
+}
+
+.fieldrush-privacy-intro {
+  max-width: 760px;
+  padding: 76px 0 44px;
+}
+
+.fieldrush-privacy-eyebrow {
+  margin: 0 0 20px;
+  color: #506744;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.fieldrush-privacy-intro h1 {
+  margin: 0;
+  font: 800 clamp(36px, 6vw, 62px)/1.06 "Outfit", sans-serif;
+  letter-spacing: -0.04em;
+}
+
+.fieldrush-privacy-lead {
+  max-width: 660px;
+  margin: 24px 0 0;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.fieldrush-privacy-updated {
+  margin: 22px 0 0;
+  color: #5d6856;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.fieldrush-privacy-notice {
+  max-width: 760px;
+}
+
+.fieldrush-privacy-notice section {
+  border-top: 1px solid #d7ddcf;
+  padding: 30px 0;
+}
+
+.fieldrush-privacy-notice h2,
+.fieldrush-privacy-contact h2 {
+  margin: 0 0 16px;
+  font: 700 27px/1.2 "Outfit", sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.fieldrush-privacy-notice p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.fieldrush-privacy-notice p + p {
+  margin-top: 16px;
+}
+
+.fieldrush-privacy-notice a,
+.fieldrush-privacy-contact a,
+.fieldrush-privacy-footer a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fieldrush-privacy-contact {
+  max-width: 760px;
+  margin: 14px 0 72px;
+  border-radius: 18px;
+  padding: 30px;
+  background: #e8eddc;
+}
+
+.fieldrush-privacy-contact a {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.fieldrush-privacy-footer {
+  border-top: 1px solid #d7ddcf;
+  padding: 28px 0;
+  color: #506744;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.fieldrush-privacy-footer .fieldrush-privacy-shell {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .fieldrush-privacy-shell {
+    width: calc(100% - 40px);
+  }
+
+  .fieldrush-privacy-header .fieldrush-privacy-shell {
+    min-height: 100px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px 24px;
+    padding-block: 18px;
+  }
+
+  .fieldrush-privacy-header nav {
+    width: 100%;
+  }
+
+  .fieldrush-privacy-intro {
+    padding: 48px 0 32px;
+  }
+
+  .fieldrush-privacy-lead {
+    font-size: 16px;
+  }
+
+  .fieldrush-privacy-notice h2,
+  .fieldrush-privacy-contact h2 {
+    font-size: 24px;
+  }
+
+  .fieldrush-privacy-notice p {
+    font-size: 14px;
+  }
+
+  .fieldrush-privacy-contact {
+    margin-bottom: 48px;
+    padding: 24px;
+  }
+}

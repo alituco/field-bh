@@ -1,0 +1,33 @@
+/** Add semantic signup forms while preserving the reference's input row styles. */
+export function withLaunchUpdatesForms(markup: string, device: "desktop" | "mobile") {
+  let placement = 0;
+  return withFieldrushLinks(markup).replace(
+    /<div style="([^"]*)">(<input aria-label="Email"[^>]*\/>)(<button data-fieldrush-action="subscribe"[^>]*>Get launch updates<\/button>)<\/div>/g,
+    (_row, style: string, input: string, button: string) => {
+      const source = `${device}-${placement++ === 0 ? "hero" : "footer"}`;
+      const statusId = `launch-updates-status-${source}`;
+      const consentId = `launch-updates-consent-${source}`;
+      const emailInput = input.replace(
+        'type="email"',
+        `type="email" name="email" required maxlength="254" autocomplete="email" inputmode="email" aria-describedby="${consentId} ${statusId}"`,
+      );
+      const submitButton = button.replace("<button ", '<button type="submit" ');
+
+      return `<form class="fieldrush-signup-form" data-launch-updates-source="${source}" aria-label="Get Fieldrush launch updates" action="/api/launch-updates" method="post">
+        <input type="hidden" name="source" value="${source}"/>
+        <div style="${style}">${emailInput}${submitButton}</div>
+        <div class="fieldrush-signup-honeypot" aria-hidden="true"><label>Leave this field blank<input name="website" type="text" tabindex="-1" autocomplete="off"/></label></div>
+        <p class="fieldrush-signup-consent" id="${consentId}">By signing up, you agree to receive Fieldrush launch updates by email. Unsubscribe anytime. <a href="/privacy">Privacy</a></p>
+        <p class="fieldrush-signup-status" id="${statusId}" role="status" aria-live="polite" aria-atomic="true"></p>
+      </form>`;
+    },
+  );
+}
+
+export function withFieldrushLinks(markup: string) {
+  return markup.replace(
+    /<span style="([^"]*)">(Privacy|Contact)<\/span>/g,
+    (_span, style: string, label: string) =>
+      `<a href="${label === "Privacy" ? "/privacy" : "mailto:hello@fieldrush.app"}" style="${style};text-decoration:none">${label}</a>`,
+  );
+}

@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { desktopHomeMarkup, mobileHomeMarkup, desktopAboutMarkup, mobileAboutMarkup } from "./fieldrushMarkup";
+import { withFieldrushLinks, withLaunchUpdatesForms } from "./fieldrushSignupMarkup";
+
+// Keep these prop objects stable: React must not replace the form DOM during
+// scroll/resize renders, while a user is typing or a signup is in progress.
+const homeDesktop = { __html: withLaunchUpdatesForms(desktopHomeMarkup, "desktop") };
+const homeMobile = { __html: withLaunchUpdatesForms(mobileHomeMarkup, "mobile") };
+const aboutDesktop = { __html: withFieldrushLinks(desktopAboutMarkup) };
+const aboutMobile = { __html: withFieldrushLinks(mobileAboutMarkup) };
 
 type Page = "home" | "about";
 const desktopLinks = [["how", "How it works"], ["divisions", "Divisions"], ["rewards", "Rewards"], ["prizes", "Prizes"], ["faq", "FAQ"], ["about", "About us"]] as const;
@@ -13,7 +21,7 @@ export function FieldrushLanding({ page }: { page: Page }) {
   const [width, setWidth] = useState(1200);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [notice, setNotice] = useState("");
+  const signupRequests = useRef(new Set<AbortController>());
 
   useEffect(() => {
     const update = () => { setWidth(window.innerWidth); setScrolled(window.scrollY > 24); };
@@ -24,10 +32,9 @@ export function FieldrushLanding({ page }: { page: Page }) {
   }, []);
 
   useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(""), 2600);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
+    const requests = signupRequests.current;
+    return () => { requests.forEach((request) => request.abort()); requests.clear(); };
+  }, []);
 
   useEffect(() => {
     if (page !== "home") return;
@@ -59,11 +66,63 @@ export function FieldrushLanding({ page }: { page: Page }) {
     const actionNode = target.closest<HTMLElement>("[data-fieldrush-action]");
     const action = actionNode?.dataset.fieldrushAction;
     if (action === "goAbout") { navigate("about"); return; }
-    if (action === "subscribe") {
-      const input = actionNode?.parentElement?.querySelector<HTMLInputElement>('input[type="email"]');
-      if (!input?.value.trim() || !input.checkValidity()) { setNotice("Enter a valid email address."); return; }
-      // The reference contains a local-only signup prototype. Delivery comes later.
-      setNotice("Email signup is coming soon.");
+  }
+
+  async function handleSignupSubmit(event: React.FormEvent<HTMLDivElement>) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches("[data-launch-updates-source]")) return;
+    event.preventDefault();
+    if (form.dataset.submitting === "true") return;
+
+    const input = form.querySelector<HTMLInputElement>('input[name="email"]');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const status = form.querySelector<HTMLParagraphElement>(".fieldrush-signup-status");
+    if (!input || !button || !status) return;
+    input.value = input.value.trim();
+    if (!form.reportValidity()) return;
+
+    const controller = new AbortController();
+    signupRequests.current.add(controller);
+    const timeout = window.setTimeout(() => controller.abort(), 15_000);
+    form.dataset.submitting = "true";
+    form.setAttribute("aria-busy", "true");
+    input.readOnly = true;
+    button.disabled = true;
+    button.textContent = "Signing up…";
+    status.textContent = "Saving your email…";
+    delete status.dataset.error;
+
+    try {
+      const response = await fetch("/api/launch-updates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: input.value,
+          source: form.dataset.launchUpdatesSource,
+          website: form.querySelector<HTMLInputElement>('input[name="website"]')?.value ?? "",
+        }),
+        signal: controller.signal,
+      });
+      const result = await response.json();
+      if (!response.ok || result?.joined !== true) {
+        throw new Error(typeof result?.message === "string" ? result.message : "We couldn't save your email. Please try again.");
+      }
+      status.textContent = "You’re on the launch updates list.";
+      form.reset();
+    } catch (error) {
+      if (!form.isConnected) return;
+      status.dataset.error = "true";
+      status.textContent = error instanceof Error && error.name !== "AbortError" && error.name !== "TypeError" && error.name !== "SyntaxError"
+        ? error.message
+        : "We couldn't save your email. Please try again.";
+    } finally {
+      window.clearTimeout(timeout);
+      signupRequests.current.delete(controller);
+      form.dataset.submitting = "false";
+      form.removeAttribute("aria-busy");
+      input.readOnly = false;
+      button.disabled = false;
+      button.textContent = "Get launch updates";
     }
   }
 
@@ -77,15 +136,15 @@ export function FieldrushLanding({ page }: { page: Page }) {
     });
   }
 
-  const desktopMarkup = page === "home" ? desktopHomeMarkup : desktopAboutMarkup;
-  const mobileMarkup = page === "home" ? mobileHomeMarkup : mobileAboutMarkup;
+  const desktopMarkup = page === "home" ? homeDesktop : aboutDesktop;
+  const mobileMarkup = page === "home" ? homeMobile : aboutMobile;
   return <div className="fieldrush-page">
     <div className="fieldrush-desktop-shell" style={{ zoom: Math.min(width / 1200, 1.5) }}>
       <header className={`fieldrush-desktop-header${scrolled ? " is-scrolled" : ""}`}>
         <button className="fieldrush-wordmark" onClick={() => navigate("top")}>Fieldrush</button>
         <nav aria-label="Main navigation">{desktopLinks.map(([key, label]) => <button key={key} className={page === "about" && key === "about" ? "is-active" : ""} onClick={() => navigate(key)}>{label}</button>)}</nav>
       </header>
-      <div className="fieldrush-desktop-content" onClick={handleContentClick} dangerouslySetInnerHTML={{ __html: desktopMarkup }} />
+      <div className="fieldrush-desktop-content" onClick={handleContentClick} onSubmit={handleSignupSubmit} dangerouslySetInnerHTML={desktopMarkup} />
     </div>
     <div className="fieldrush-mobile-shell" style={{ zoom: width / 390 }}>
       <header className={`fieldrush-mobile-header${scrolled || menuOpen ? " is-scrolled" : ""}`}>
@@ -97,8 +156,7 @@ export function FieldrushLanding({ page }: { page: Page }) {
         <nav aria-label="Mobile navigation">{mobileLinks.map(([key, label]) => <button key={key} onClick={() => navigate(key)}><span>{label}</span><span aria-hidden="true">›</span></button>)}</nav>
         <p>App launches November 7.</p>
       </div>}
-      <div className="fieldrush-mobile-content" onClick={handleContentClick} onScrollCapture={handleContentScroll} dangerouslySetInnerHTML={{ __html: mobileMarkup }} />
+      <div className="fieldrush-mobile-content" onClick={handleContentClick} onSubmit={handleSignupSubmit} onScrollCapture={handleContentScroll} dangerouslySetInnerHTML={mobileMarkup} />
     </div>
-    {notice && <div className="fieldrush-notice" role="status">{notice}</div>}
   </div>;
 }
