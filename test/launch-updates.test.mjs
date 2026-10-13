@@ -1,57 +1,36 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createHmac } from "node:crypto";
 
 import {
-  createLaunchUpdateRateLimiter,
   handleLaunchUpdateSubmission,
   handleLaunchUpdates,
   launchUpdateConfiguration,
   launchUpdateMessages,
 } from "../app/api/launch-updates/launch-updates-service.ts";
 
-const origin = "https://fieldrush.com";
-const segmentId = "78261eea-8f8b-4381-83c6-79fa7120f1cf";
-const contactId = "e169aa45-1ecf-4183-9955-b1499d5701d3";
-const productionSegmentId = "ab9d5b1f-239a-42e0-9978-fdd662dbd183";
-const timestamp = "2026-10-12T19:30:00.000Z";
+const origin = "https://www.fieldrush.gg";
+const productionUrl = "https://zjsjuuhborxrlmdcpvlj.supabase.co";
+const stagingUrl = "https://nfdkdhdevpstfspazbfn.supabase.co";
 const env = {
-  VERCEL_ENV: "preview",
-  RESEND_PREVIEW_API_KEY: "re_preview_test",
-  RESEND_PREVIEW_FIELDRUSH_SEGMENT_ID: segmentId,
+  VERCEL_ENV: "production", FIELD_ENVIRONMENT: "production",
+  SUPABASE_URL: productionUrl, SUPABASE_SERVICE_ROLE_KEY: "service_test_key",
 };
 const signup = { email: "player@example.com", source: "desktop-hero", website: "" };
-const consentProperties = {
-  fieldrush_consented_at: { value: timestamp, type: "string" },
-  fieldrush_signup_source: { value: "desktop-hero", type: "string" },
-};
 
 function request(payload = signup, headers = {}) {
   return new Request(`${origin}/api/launch-updates`, {
-    method: "POST",
-    headers: { origin, "content-type": "application/json", ...headers },
+    method: "POST", headers: { origin, "content-type": "application/json", ...headers },
     body: JSON.stringify(payload),
   });
 }
-
 function formRequest(payload = signup, headers = {}) {
   return new Request(`${origin}/api/launch-updates`, {
-    method: "POST",
-    headers: { origin, "content-type": "application/x-www-form-urlencoded; charset=UTF-8", ...headers },
+    method: "POST", headers: { origin, "content-type": "application/x-www-form-urlencoded; charset=UTF-8", ...headers },
     body: new URLSearchParams(payload),
   });
 }
-
-function response(status, body, headers) {
-  return Response.json(body, { status, headers });
-}
-
-function contact(overrides = {}) {
-  return {
-    object: "contact", id: contactId, email: signup.email, unsubscribed: false,
-    properties: consentProperties, ...overrides,
-  };
-}
-
+function response(status, body, headers) { return Response.json(body, { status, headers }); }
 function transport(responses) {
   const calls = [];
   return {
@@ -62,113 +41,52 @@ function transport(responses) {
       assert.equal(options.cache, "no-store");
       assert.equal(options.redirect, "error");
       const next = responses.shift();
-      assert.ok(next, `Unexpected provider request: ${options.method} ${url}`);
+      assert.ok(next, `Unexpected database request: ${options.method} ${url}`);
       return typeof next === "function" ? next(url, options) : next;
     },
   };
 }
+function options(mock, overrides = {}) { return { env, fetch: mock.fetch, ...overrides }; }
+async function outcome(result) { return { status: result.status, body: await result.json() }; }
 
-function options(mock, overrides = {}) {
-  return {
-    env, fetch: mock.fetch, now: () => Date.parse(timestamp),
-    rateLimiter: createLaunchUpdateRateLimiter(), ...overrides,
-  };
-}
-
-async function outcome(result) {
-  return { status: result.status, body: await result.json() };
-}
-
-test("a new signup normalizes the address, records consent and saves segment membership without sending email", async () => {
-  const mock = transport([
-    response(404, {}),
-    response(201, { object: "contact", id: contactId }),
-    response(200, contact()),
-    response(200, { id: segmentId }),
-  ]);
-  const result = await handleLaunchUpdates(request({ ...signup, email: " PLAYER@EXAMPLE.COM " }), options(mock));
-  assert.deepEqual(await outcome(result), {
-    status: 200, body: { joined: true, message: launchUpdateMessages.success },
-  });
-  assert.equal(result.headers.get("cache-control"), "no-store");
-  assert.equal(mock.calls[0].url, "https://api.resend.com/contacts/player%40example.com");
-  assert.deepEqual(mock.calls[1].parsedBody, {
-    email: signup.email,
-    properties: { fieldrush_consented_at: timestamp, fieldrush_signup_source: signup.source },
-    segments: [{ id: segmentId }],
-  });
-  assert.ok(mock.calls.every((call) => !call.url.includes("/emails")));
-  assert.ok(mock.calls.every((call) => !Object.hasOwn(call.parsedBody ?? {}, "unsubscribed")));
-  assert.equal(mock.calls[3].url, `https://api.resend.com/contacts/${contactId}/segments/${segmentId}`);
-});
-
-test("active repeat signups preserve original consent and source, and still apply membership", async () => {
-  const mock = transport([
-    response(200, contact({ properties: {
-      fieldrush_consented_at: { value: "2026-09-01T00:00:00.000Z", type: "string" },
-      fieldrush_signup_source: { value: "mobile-footer", type: "string" },
-    } })),
-    response(200, { id: segmentId }),
-  ]);
-  assert.deepEqual(await outcome(await handleLaunchUpdates(request(), options(mock))), {
-    status: 200, body: { joined: true, message: launchUpdateMessages.success },
-  });
-  assert.deepEqual(mock.calls.map((call) => call.method), ["GET", "POST"]);
-});
-
-test("an existing contact receives only missing Fieldrush consent fields", async () => {
-  const mock = transport([
-    response(200, contact({ properties: {
-      fieldrush_consented_at: { value: "2026-09-01T00:00:00.000Z", type: "string" },
-      company_name: { value: "Example", type: "string" },
-    } })),
-    response(200, { object: "contact", id: contactId }),
-    response(200, { id: segmentId }),
-  ]);
-  assert.equal((await handleLaunchUpdates(request(), options(mock))).status, 200);
-  assert.deepEqual(mock.calls[1].parsedBody, { properties: { fieldrush_signup_source: signup.source } });
-});
-
-test("unsubscribed contacts get a safe error and are never modified", async () => {
-  const mock = transport([response(200, contact({ unsubscribed: true, properties: {} }))]);
-  assert.deepEqual(await outcome(await handleLaunchUpdates(request(), options(mock))), {
-    status: 502, body: { message: launchUpdateMessages.failed },
-  });
-  assert.deepEqual(mock.calls.map((call) => call.method), ["GET"]);
-});
-
-test("a contact creation conflict succeeds only after re-reading contact and applying membership", async () => {
-  const mock = transport([
-    response(404, {}), response(409, { message: "sensitive provider detail" }),
-    response(200, contact()), response(200, { id: segmentId }),
-  ]);
-  assert.equal((await handleLaunchUpdates(request(), options(mock))).status, 200);
-  assert.deepEqual(mock.calls.map((call) => call.method), ["GET", "POST", "GET", "POST"]);
-});
-
-test("a racing unsubscribed contact is not resubscribed after creation conflict", async () => {
-  const mock = transport([
-    response(404, {}), response(409, {}), response(200, contact({ unsubscribed: true })),
-  ]);
-  assert.equal((await handleLaunchUpdates(request(), options(mock))).status, 502);
-  assert.equal(mock.calls.length, 3);
-  assert.ok(mock.calls.every((call) => !Object.hasOwn(call.parsedBody ?? {}, "unsubscribed")));
-});
-
-test("an already-present segment conflict is accepted only with verified membership", async () => {
-  for (const hasMembership of [true, false]) {
-    const mock = transport([
-      response(200, contact()), response(409, {}),
-      response(200, { object: "list", data: hasMembership ? [{ id: segmentId }] : [], has_more: false }),
-    ]);
-    const result = await handleLaunchUpdates(request(), options(mock));
-    assert.equal(result.status, hasMembership ? 200 : 502);
-    assert.equal(mock.calls[2].method, "GET");
-    assert.equal(mock.calls[2].url, `https://api.resend.com/contacts/${contactId}/segments`);
+test("signup normalizes email and saves consent into the single production list without sending email", async () => {
+  for (const source of ["desktop-hero", "desktop-footer", "mobile-hero", "mobile-footer"]) {
+    const mock = transport([response(200, { status: "saved" })]);
+    const result = await handleLaunchUpdates(request({ ...signup, source, email: " PLAYER@EXAMPLE.COM " }, {
+      "x-vercel-forwarded-for": "203.0.113.1", "x-forwarded-for": "198.51.100.1", "cf-connecting-ip": "192.0.2.1",
+    }), options(mock));
+    assert.deepEqual(await outcome(result), { status: 200, body: { joined: true, message: launchUpdateMessages.success } });
+    assert.equal(mock.calls.length, 1);
+    assert.equal(mock.calls[0].url, `${productionUrl}/rest/v1/rpc/save_launch_update`);
+    assert.equal(mock.calls[0].method, "POST");
+    assert.deepEqual(mock.calls[0].parsedBody, {
+      p_email: signup.email, p_placement: source, p_consent_version: "launch-updates-v1",
+      p_rate_identity: createHmac("sha256", env.SUPABASE_SERVICE_ROLE_KEY).update(`${productionUrl}:203.0.113.1`).digest("hex"),
+    });
+    assert.equal(mock.calls[0].headers.apikey, env.SUPABASE_SERVICE_ROLE_KEY);
+    assert.equal(mock.calls[0].headers.Authorization, `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`);
+    assert.doesNotMatch(JSON.stringify(mock.calls[0].parsedBody), /203\.0\.113|198\.51\.100|192\.0\.2/);
+    assert.equal(result.headers.get("cache-control"), "no-store");
   }
 });
 
-test("invalid payloads fail before any provider operation", async () => {
+test("new Supabase secret keys are sent only as apikey, not a JWT bearer", async () => {
+  const mock = transport([response(200, { status: "saved" })]);
+  assert.equal((await handleLaunchUpdates(request(), options(mock, { env: {
+    ...env, SUPABASE_SERVICE_ROLE_KEY: "sb_secret_test",
+  } }))).status, 200);
+  assert.equal(mock.calls[0].headers.apikey, "sb_secret_test");
+  assert.equal(mock.calls[0].headers.Authorization, undefined);
+});
+
+test("durable database rate limit returns Retry-After and never reports signup success", async () => {
+  const mock = transport([response(200, { status: "rate_limited", retry_after_seconds: 321 })]);
+  const result = await handleLaunchUpdates(request(), options(mock));
+  assert.deepEqual(await outcome(result), { status: 429, body: { message: launchUpdateMessages.rateLimited } });
+  assert.equal(result.headers.get("retry-after"), "321");
+});
+
+test("invalid payloads fail before any database operation", async () => {
   const invalid = [
     null, [], "player@example.com", {}, { ...signup, email: 42 },
     { ...signup, email: "a@b" }, { ...signup, email: "a..b@example.com" },
@@ -186,7 +104,7 @@ test("invalid payloads fail before any provider operation", async () => {
   }
 });
 
-test("honeypot submissions report success without credentials or provider requests", async () => {
+test("honeypot submissions report success without credentials or database requests", async () => {
   const mock = transport([]);
   assert.deepEqual(await outcome(await handleLaunchUpdates(request({ website: "https://spam.example" }), options(mock, { env: {} }))), {
     status: 200, body: { joined: true, message: launchUpdateMessages.success },
@@ -212,10 +130,8 @@ test("the handler rejects cross-origin browser requests, missing origin and unsu
 });
 
 test("native form signups normalize encoded addresses and redirect to a fixed confirmation URL", async () => {
-  const normalizedEmail = "player+launch@example.com";
   const mock = transport([
-    response(404, {}), response(201, { object: "contact", id: contactId }),
-    response(200, contact({ email: normalizedEmail })), response(200, { id: segmentId }),
+    response(200, { status: "saved" }),
   ]);
   const result = await handleLaunchUpdateSubmission(formRequest({
     email: " PLAYER+LAUNCH@EXAMPLE.COM ", source: "mobile-footer", website: "",
@@ -225,10 +141,8 @@ test("native form signups normalize encoded addresses and redirect to a fixed co
   assert.equal(result.headers.get("location"), `${origin}/launch-updates/confirmation?status=joined`);
   assert.equal(result.headers.get("cache-control"), "no-store");
   assert.equal(await result.text(), "");
-  assert.equal(mock.calls[0].url, "https://api.resend.com/contacts/player%2Blaunch%40example.com");
-  assert.deepEqual(mock.calls[1].parsedBody.properties, {
-    fieldrush_consented_at: timestamp, fieldrush_signup_source: "mobile-footer",
-  });
+  assert.equal(mock.calls[0].parsedBody.p_email, "player+launch@example.com");
+  assert.equal(mock.calls[0].parsedBody.p_placement, "mobile-footer");
   assert.doesNotMatch(result.headers.get("location"), /player|email|other\.example/);
 });
 
@@ -252,13 +166,13 @@ test("native form parsing rejects repeated fields and bounds actual encoded body
 
 test("native form redirects reveal only joined, invalid, rate-limited or unavailable status", async () => {
   const cases = [
-    { payload: { website: "filled" }, expected: "joined", env: {} },
+    { payload: { website: "filled" }, expected: "joined", options: { env: {} } },
     { payload: { ...signup, email: "invalid" }, expected: "invalid" },
     { payload: signup, headers: { origin: "https://other.example" }, expected: "invalid" },
     { payload: { ...signup, extra: "x".repeat(5_000) }, expected: "invalid" },
-    { payload: signup, options: { rateLimiter: () => true }, expected: "rate-limited" },
-    { payload: signup, options: { env: {} }, expected: "unavailable" },
-    { payload: signup, responses: [response(200, contact({ unsubscribed: true }))], expected: "unavailable" },
+    { payload: signup, responses: [response(200, { status: "rate_limited", retry_after_seconds: 900 })], expected: "rate-limited" },
+    { payload: signup, options: { options: { env: {} } }, expected: "unavailable" },
+    { payload: signup, responses: [response(500, {})], expected: "unavailable" },
   ];
   for (const example of cases) {
     const mock = transport(example.responses ?? []);
@@ -272,7 +186,7 @@ test("native form redirects reveal only joined, invalid, rate-limited or unavail
 });
 
 test("JSON submission responses remain JSON without a browser redirect", async () => {
-  const mock = transport([response(200, contact()), response(200, { id: segmentId })]);
+  const mock = transport([response(200, { status: "saved" })]);
   const result = await handleLaunchUpdateSubmission(request(), options(mock));
   assert.equal(result.headers.get("location"), null);
   assert.deepEqual(await outcome(result), {
@@ -295,7 +209,7 @@ test("Next proxy requests use the public Host and protocol for origin checks and
       method: "POST", headers: { ...headers, "content-type": "application/json" },
       body: JSON.stringify(signup),
     });
-    const mock = transport([response(200, contact()), response(200, { id: segmentId })]);
+    const mock = transport([response(200, { status: "saved" })]);
     assert.equal((await handleLaunchUpdateSubmission(jsonRequest, options(mock))).status, 200);
 
     const nativeRequest = new Request("http://localhost:3007/api/launch-updates", {
@@ -358,143 +272,80 @@ test("the handler bounds actual body bytes even without a Content-Length header"
   assert.equal((await handleLaunchUpdates(malformed, options(transport([])))).status, 400);
 });
 
-test("only explicit Vercel production uses production credentials; preview and local fail closed", () => {
-  const both = {
-    ...env, RESEND_API_KEY: "re_production_test", RESEND_FIELDRUSH_SEGMENT_ID: productionSegmentId,
-  };
-  assert.deepEqual(launchUpdateConfiguration({ ...both, VERCEL_ENV: "production" }), {
-    apiKey: "re_production_test", segmentId: productionSegmentId,
-  });
+test("production requires its exact database; previews are disabled unless explicitly testing staging", () => {
+  assert.deepEqual(launchUpdateConfiguration(env), { apiKey: env.SUPABASE_SERVICE_ROLE_KEY, supabaseUrl: productionUrl });
   for (const deployment of ["preview", "development", undefined]) {
-    assert.deepEqual(launchUpdateConfiguration({ ...both, VERCEL_ENV: deployment }), {
-      apiKey: "re_preview_test", segmentId,
+    assert.throws(() => launchUpdateConfiguration({ ...env, VERCEL_ENV: deployment }));
+    assert.throws(() => launchUpdateConfiguration({ ...env, VERCEL_ENV: deployment, ALLOW_TEST_LAUNCH_SIGNUPS: "true" }));
+    const staging = { ...env, VERCEL_ENV: deployment, FIELD_ENVIRONMENT: "staging", SUPABASE_URL: stagingUrl };
+    assert.throws(() => launchUpdateConfiguration(staging));
+    assert.deepEqual(launchUpdateConfiguration({ ...staging, ALLOW_TEST_LAUNCH_SIGNUPS: "true" }), {
+      apiKey: env.SUPABASE_SERVICE_ROLE_KEY, supabaseUrl: stagingUrl,
     });
-    assert.throws(() => launchUpdateConfiguration({
-      VERCEL_ENV: deployment, RESEND_API_KEY: "re_production_test", RESEND_FIELDRUSH_SEGMENT_ID: productionSegmentId,
-    }));
   }
-  assert.throws(() => launchUpdateConfiguration({ ...both, VERCEL_ENV: "unknown" }));
-  assert.throws(() => launchUpdateConfiguration({ ...both, RESEND_PREVIEW_API_KEY: both.RESEND_API_KEY }));
-  assert.throws(() => launchUpdateConfiguration({ ...both, RESEND_PREVIEW_FIELDRUSH_SEGMENT_ID: productionSegmentId }));
-  assert.throws(() => launchUpdateConfiguration({ ...env, RESEND_PREVIEW_FIELDRUSH_SEGMENT_ID: "not-a-segment-id" }));
+  for (const override of [
+    { VERCEL_ENV: "unknown" }, { FIELD_ENVIRONMENT: "staging" }, { SUPABASE_URL: stagingUrl },
+    { SUPABASE_SERVICE_ROLE_KEY: "" }, { SUPABASE_URL: `${productionUrl}/` },
+    { SUPABASE_URL: `http://zjsjuuhborxrlmdcpvlj.supabase.co` },
+    { SUPABASE_URL: `${productionUrl}.evil.example` }, { SUPABASE_URL: `${productionUrl}/rest/v1` },
+  ]) assert.throws(() => launchUpdateConfiguration({ ...env, ...override }));
 });
 
-test("missing credentials return safe temporary unavailability and never fall back", async () => {
+test("missing database configuration returns unavailable without any write", async () => {
   const mock = transport([]);
-  const result = await handleLaunchUpdates(request(), options(mock, { env: {
-    VERCEL_ENV: "preview", RESEND_API_KEY: "re_production_secret", RESEND_FIELDRUSH_SEGMENT_ID: productionSegmentId,
-  } }));
-  assert.deepEqual(await outcome(result), { status: 503, body: { message: launchUpdateMessages.unavailable } });
+  assert.deepEqual(await outcome(await handleLaunchUpdates(request(), options(mock, { env: {} }))), {
+    status: 503, body: { message: launchUpdateMessages.unavailable },
+  });
   assert.equal(mock.calls.length, 0);
 });
 
-test("provider authentication, validation and server failures return no upstream details", async () => {
-  for (const status of [400, 401, 403, 500, 503]) {
-    const mock = transport([response(status, { message: "player@example.com re_secret provider detail" })]);
+test("database authentication, missing migration, validation and server failures disclose no private details", async () => {
+  for (const status of [400, 401, 403, 404, 409, 429, 500, 503]) {
+    const mock = transport([response(status, { message: "player@example.com service_secret database detail" })]);
     const result = await outcome(await handleLaunchUpdates(request(), options(mock)));
-    assert.equal(result.status, status >= 500 ? 503 : 502);
-    assert.doesNotMatch(JSON.stringify(result.body), /player@example|re_secret|provider detail/);
+    assert.equal(result.status, 503);
+    assert.doesNotMatch(JSON.stringify(result.body), /player@example|service_secret|database detail/);
   }
 });
 
-test("malformed successful provider payloads never produce signup success", async () => {
-  const cases = [
-    [response(200, {})],
-    [response(200, contact({ unsubscribed: undefined }))],
-    [response(200, contact({ email: "other@example.com" }))],
-    [response(200, contact({ properties: null }))],
-    [response(404, {}), response(201, {})],
-    [response(404, {}), response(201, { object: "contact", id: contactId }), response(404, {})],
-    [response(200, contact()), response(200, { id: productionSegmentId })],
-    [response(200, contact()), new Response("invalid JSON", { status: 200 })],
-    [response(200, contact({ properties: {} })), response(200, { object: "contact", id: productionSegmentId })],
-  ];
-  for (const responses of cases) {
-    const mock = transport(responses);
-    assert.equal((await handleLaunchUpdates(request(), options(mock))).status, 502);
-  }
-});
-
-test("provider failure while recording consent or adding/verifying membership prevents success", async () => {
-  for (const responses of [
-    [response(200, contact({ properties: {} })), response(500, {})],
-    [response(200, contact()), response(500, {})],
-    [response(200, contact()), response(409, {}), response(500, {})],
-    [response(404, {}), response(409, {}), response(404, {})],
+test("only a verified saved RPC result can produce success", async () => {
+  for (const body of [null, [], {}, { status: "unknown" }, { joined: true },
+    { status: "rate_limited" }, { status: "rate_limited", retry_after_seconds: "900" },
+    { status: "rate_limited", retry_after_seconds: 0 }, { status: "rate_limited", retry_after_seconds: 901 },
   ]) {
-    assert.ok((await handleLaunchUpdates(request(), options(transport(responses)))).status >= 500);
+    assert.equal((await handleLaunchUpdates(request(), options(transport([response(200, body)])))).status, 502);
   }
+  assert.equal((await handleLaunchUpdates(request(), options(transport([
+    new Response("invalid JSON", { status: 200 }),
+  ])))).status, 502);
+  assert.equal((await handleLaunchUpdates(request(), options(transport([
+    response(200, { status: "saved", padding: "x".repeat(40_000) }),
+  ])))).status, 502);
 });
 
-test("429 is retried once with Retry-After, but excessive delays fail safely", async () => {
-  const mock = transport([
-    response(429, {}, { "Retry-After": "0" }), response(200, contact()), response(200, { id: segmentId }),
-  ]);
-  assert.equal((await handleLaunchUpdates(request(), options(mock))).status, 200);
-  assert.equal(mock.calls[0].url, mock.calls[1].url);
-  const longWait = transport([response(429, {}, { "Retry-After": "120" })]);
-  assert.equal((await handleLaunchUpdates(request(), options(longWait))).status, 503);
-  assert.equal(longWait.calls.length, 1);
-  const exhausted = transport([
-    response(429, {}, { "Retry-After": "0" }), response(429, {}, { "Retry-After": "0" }),
-  ]);
-  assert.equal((await handleLaunchUpdates(request(), options(exhausted))).status, 503);
-  assert.equal(exhausted.calls.length, 2);
-});
-
-test("the overall deadline aborts a hanging transport even if it ignores the AbortSignal", async () => {
+test("deadline aborts a hanging database transport and a hanging request body", async () => {
   let passedSignal;
-  const mock = transport([(_url, options) => {
-    passedSignal = options.signal;
-    return new Promise(() => {});
-  }]);
+  const mock = transport([(_url, options) => { passedSignal = options.signal; return new Promise(() => {}); }]);
   const started = Date.now();
   assert.equal((await handleLaunchUpdates(request(), options(mock, { timeoutMs: 20 }))).status, 503);
   assert.equal(passedSignal.aborted, true);
   assert.ok(Date.now() - started < 1_000);
-});
-
-test("the overall deadline also covers a hanging request body and Retry-After wait", async () => {
-  const hangingBody = new Request(`${origin}/api/launch-updates`, {
+  const hanging = new Request(`${origin}/api/launch-updates`, {
     method: "POST", headers: { origin, "content-type": "application/json" },
     body: new ReadableStream({ start() {} }), duplex: "half",
   });
-  assert.equal((await handleLaunchUpdates(hangingBody, options(transport([]), { timeoutMs: 20 }))).status, 503);
-  const retryWait = transport([response(429, {}, { "Retry-After": "2" })]);
-  assert.equal((await handleLaunchUpdates(request(), options(retryWait, { timeoutMs: 20 }))).status, 503);
-  assert.equal(retryWait.calls.length, 1);
+  assert.equal((await handleLaunchUpdates(hanging, options(transport([]), { timeoutMs: 20 }))).status, 503);
 });
 
-test("rate limiting caps attempts per address and bounds overflow without evicting existing limits", async () => {
-  const limiter = createLaunchUpdateRateLimiter();
-  for (let attempt = 0; attempt < 5; attempt += 1) assert.equal(limiter("address", 0), false);
-  assert.equal(limiter("address", 0), true);
-  assert.equal(limiter("address", 15 * 60 * 1_000), false);
-  for (let index = 0; index < 1_000; index += 1) limiter(`address-${index}`, 15 * 60 * 1_000);
-  assert.equal(limiter("address", 15 * 60 * 1_000), false);
-  for (let index = 0; index < 4; index += 1) limiter(`overflow-${index}`, 15 * 60 * 1_000);
-  assert.equal(limiter("overflow-last", 15 * 60 * 1_000), true);
-
-  const blocking = () => true;
-  const result = await handleLaunchUpdates(request(), options(transport([]), { rateLimiter: blocking }));
-  assert.equal(result.status, 429);
-  assert.equal(result.headers.get("retry-after"), "900");
-});
-
-test("rotating caller Cloudflare headers cannot bypass the Vercel forwarded-IP rate limit", async () => {
+test("caller Cloudflare headers cannot rotate the production rate-limit identity", async () => {
   for (const trustedHeader of ["x-vercel-forwarded-for", "x-forwarded-for"]) {
-    const mock = transport([]);
-    const sharedOptions = options(mock);
-    for (let index = 0; index < 6; index += 1) {
-      const headers = {
-        [trustedHeader]: "203.0.113.1",
-        "cf-connecting-ip": `198.51.100.${index}`,
-        ...(trustedHeader === "x-vercel-forwarded-for"
-          ? { "x-forwarded-for": `198.51.100.${index}` } : {}),
-      };
-      const result = await handleLaunchUpdates(request({ website: "filled" }, headers), sharedOptions);
-      assert.equal(result.status, index < 5 ? 200 : 429);
+    const mock = transport(Array.from({ length: 2 }, () => response(200, { status: "saved" })));
+    for (let index = 0; index < 2; index++) {
+      await handleLaunchUpdates(request(signup, {
+        [trustedHeader]: "203.0.113.1", "cf-connecting-ip": `198.51.100.${index}`,
+        ...(trustedHeader === "x-vercel-forwarded-for" ? { "x-forwarded-for": `192.0.2.${index}` } : {}),
+      }), options(mock));
     }
-    assert.equal(mock.calls.length, 0);
+    assert.equal(mock.calls[0].parsedBody.p_rate_identity, mock.calls[1].parsedBody.p_rate_identity);
   }
 });

@@ -50,22 +50,21 @@ export function FieldrushPrivacyContent() {
             </p>
             <p>
               Repeated signups do not create extra copies of your contact or replace
-              your original signup details. An existing unsubscribe status is
-              preserved.
+              your original signup details.
             </p>
           </section>
 
           <section aria-labelledby="privacy-providers">
             <h2 id="privacy-providers">Where the information goes</h2>
             <p>
-              We use Resend to store and manage the email list. Your email and signup
-              details are shared with Resend for that purpose.
+              We use Supabase to store the email list in our production database.
+              Your email and signup details are shared with Supabase for that purpose.
             </p>
             <p>
               The website also processes technical request information to serve the
               site and protect the signup form. The signup route temporarily uses
-              your IP address to limit repeated submissions; it does not add that
-              address to the email list. Our hosting provider may process request
+              a protected hash of your IP address to limit repeated submissions;
+              it does not add your IP address to the email list. Our hosting provider may process request
               information as part of operating the website.
             </p>
           </section>
