@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { desktopHomeMarkup, mobileHomeMarkup, desktopAboutMarkup, mobileAboutMarkup } from "./fieldrushMarkup";
 import { withFieldrushLinks, withLaunchUpdatesForms } from "./fieldrushSignupMarkup";
@@ -48,6 +48,8 @@ export function FieldrushLanding({ page }: { page: Page }) {
   }, [page, width]);
 
   const isMobile = width < 768;
+  const desktopZoom = Math.min(width / 1200, 1.5);
+  const desktopGutter = Math.max(0, (width / desktopZoom - 1200) / 2);
   function navigate(section: string) {
     setMenuOpen(false);
     if (section === "about") {
@@ -138,8 +140,8 @@ export function FieldrushLanding({ page }: { page: Page }) {
 
   const desktopMarkup = page === "home" ? homeDesktop : aboutDesktop;
   const mobileMarkup = page === "home" ? homeMobile : aboutMobile;
-  return <div className="fieldrush-page">
-    <div className="fieldrush-desktop-shell" style={{ zoom: Math.min(width / 1200, 1.5) }}>
+  return <div className="fieldrush-page" data-fieldrush-page={page}>
+    <div className="fieldrush-desktop-shell" style={{ zoom: desktopZoom, "--fieldrush-desktop-gutter": `${desktopGutter}px` } as CSSProperties}>
       <header className={`fieldrush-desktop-header${scrolled ? " is-scrolled" : ""}`}>
         <button className="fieldrush-wordmark" onClick={() => navigate("top")}>Fieldrush</button>
         <nav aria-label="Main navigation">{desktopLinks.map(([key, label]) => <button key={key} className={page === "about" && key === "about" ? "is-active" : ""} onClick={() => navigate(key)}>{label}</button>)}</nav>
