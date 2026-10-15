@@ -39,16 +39,15 @@
     background:inherit;
     pointer-events:none;
   }
-  /* Continue the home hero's pitch shading and touchline into the gutters. */
-  [data-fieldrush-page="home"] .fieldrush-desktop-content>div>div:first-child>span:first-child,
-  [data-fieldrush-page="home"] .fieldrush-desktop-content>div>div:first-child>span:last-of-type{
+  /* Both pitch sections share shading and touchlines that span the viewport. */
+  .fieldrush-desktop-content>div>div>.fieldrush-pitch-full-width{
     left:calc(-1 * var(--fieldrush-desktop-gutter))!important;
     right:calc(-1 * var(--fieldrush-desktop-gutter))!important;
   }
-  [data-fieldrush-page="home"] .fieldrush-desktop-content>div>div:first-child>span:nth-child(2){
+  .fieldrush-desktop-content>div>div>.fieldrush-pitch-right-shade{
     right:calc(-1 * var(--fieldrush-desktop-gutter))!important;
   }
-  [data-fieldrush-page="home"] .fieldrush-desktop-content>div>div:first-child>span:nth-child(3){
+  .fieldrush-desktop-content>div>div>.fieldrush-pitch-touchline{
     left:calc(-10px - var(--fieldrush-desktop-gutter))!important;
     width:calc(1108px + var(--fieldrush-desktop-gutter))!important;
   }
