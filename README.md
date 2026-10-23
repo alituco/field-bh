@@ -97,7 +97,7 @@ and local deployments can never use the production signup database.
 
 ### Manage the list
 
-The signup privacy notice is at `/privacy`. Removal requests go to
+The email signup privacy notice is at `/launch-updates/privacy`. Removal requests go to
 `hello@fieldrush.gg`. The existing admin remains restricted to active admin
 accounts. Before sending future launch updates, implement delivery and
 unsubscribe handling against this canonical production list.
@@ -142,3 +142,22 @@ and authenticated clients have no direct table access.
 
 The Fieldrush landing page, About page, and signup privacy notice use
 `hello@fieldrush.gg`. Older Season Zero and venue content uses `hello@field.bh`.
+
+## Season 0 policy destinations
+
+The player app links to `/terms`, `/privacy`, `/participation`, `/recording`,
+and `/legal`. `/recording` redirects to `/participation#recording-notice`;
+`/refunds` is available from the policy index. The existing newsletter notice
+remains unchanged at `/launch-updates/privacy` and its email signup links point
+there. The homepage, About page, and their visible layouts are unchanged.
+
+Approved publication copies are preserved under `public/legal/versions/`.
+`manifest.json` records each version and SHA-256 hash; the same copies render at
+`/legal/versions/{version}` and are downloadable as `{version}.md`. Run
+`npm run legal:check` to verify all five fixed copies and generated page content.
+Any future policy revision needs a new version identifier and explicit review.
+
+The destination pages do not submit privacy requests, record acceptance, enforce
+recording access, or change booking rules. The approved Participation document still calls for separate affirmative
+acceptance of the media terms in section 5 and says reading/downloading does not
+record acceptance. This links-only UI does not implement those acceptance records.
