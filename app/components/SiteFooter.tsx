@@ -43,6 +43,10 @@ export function SiteFooter() {
             <Link href="/privacy">{copy.privacy}</Link>
             <Link href="/terms">{copy.terms}</Link>
             <Link href="/refunds">{copy.refunds}</Link>
+            <Link href="/participation">Participation & recording</Link>
+            <Link href="/support">Support</Link>
+            <Link href="/delete-account">Delete account</Link>
+            <Link href="/legal">Document versions</Link>
             <Link href="/pricing">{copy.pricing}</Link>
           </div>
         </nav>
