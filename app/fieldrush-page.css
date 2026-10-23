@@ -21,6 +21,42 @@
 .fieldrush-signup-status[data-error="true"]{color:#FFE1B5}
 .fieldrush-signup-form button:disabled{opacity:.7;cursor:wait}
 .fieldrush-signup-form input:focus-visible,.fieldrush-signup-form button:focus-visible{outline:3px solid #C7DD9B!important;outline-offset:3px}
+/* Keep the reference content size while backgrounds fill wide monitors. */
+@media(min-width:1801px){
+  .fieldrush-desktop-content>div>div{
+    position:relative;
+    isolation:isolate;
+    overflow:visible!important;
+    clip-path:inset(0 calc(-1 * var(--fieldrush-desktop-gutter)));
+    background-size:calc(1200px + 2 * var(--fieldrush-desktop-gutter)) 100%!important;
+    background-position:center top!important;
+  }
+  .fieldrush-desktop-content>div>div::before{
+    content:"";
+    position:absolute;
+    inset:0 calc(-1 * var(--fieldrush-desktop-gutter));
+    z-index:-1;
+    background:inherit;
+    pointer-events:none;
+  }
+  /* Both pitch sections share shading and touchlines that span the viewport. */
+  .fieldrush-desktop-content>div>div>.fieldrush-pitch-full-width{
+    left:calc(-1 * var(--fieldrush-desktop-gutter))!important;
+    right:calc(-1 * var(--fieldrush-desktop-gutter))!important;
+  }
+  .fieldrush-desktop-content>div>div>.fieldrush-pitch-right-shade{
+    right:calc(-1 * var(--fieldrush-desktop-gutter))!important;
+  }
+  .fieldrush-desktop-content>div>div>.fieldrush-pitch-touchline{
+    left:calc(-10px - var(--fieldrush-desktop-gutter))!important;
+    width:calc(1108px + var(--fieldrush-desktop-gutter))!important;
+  }
+  .fieldrush-desktop-header{
+    margin-left:calc(-1 * var(--fieldrush-desktop-gutter));
+    width:calc(1200px + 2 * var(--fieldrush-desktop-gutter));
+    padding-inline:calc(48px + var(--fieldrush-desktop-gutter));
+  }
+}
 @media(max-width:767px){
   .fieldrush-mobile-shell [data-launch-updates-source="mobile-hero"] .fieldrush-signup-status{max-width:248px}
   .fieldrush-page [data-sec]{scroll-margin-top:64px}
