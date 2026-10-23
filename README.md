@@ -143,7 +143,7 @@ and authenticated clients have no direct table access.
 The Fieldrush landing page, About page, and signup privacy notice use
 `hello@fieldrush.gg`. Older Season Zero and venue content uses `hello@field.bh`.
 
-## Season 0 policy destinations (local implementation)
+## Season 0 policy destinations
 
 The player app links to `/terms`, `/privacy`, `/participation`, `/recording`,
 and `/legal`. `/recording` redirects to `/participation#recording-notice`;
@@ -157,8 +157,7 @@ Approved publication copies are preserved under `public/legal/versions/`.
 `npm run legal:check` to verify all five fixed copies and generated page content.
 Any future policy revision needs a new version identifier and explicit review.
 
-These local destination pages have not been published. They do not submit
-privacy requests, record acceptance, enforce recording access, or change booking
-rules. The approved Participation document still calls for separate affirmative
+The destination pages do not submit privacy requests, record acceptance, enforce
+recording access, or change booking rules. The approved Participation document still calls for separate affirmative
 acceptance of the media terms in section 5 and says reading/downloading does not
 record acceptance. This links-only UI does not implement those acceptance records.
