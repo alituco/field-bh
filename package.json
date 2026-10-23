@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "node --test test/*.test.mjs",
-    "build:cloudflare": "opennextjs-cloudflare build"
+    "build:cloudflare": "opennextjs-cloudflare build",
+    "legal:generate": "node scripts/build-legal-content.mjs",
+    "legal:check": "node scripts/build-legal-content.mjs --check",
+    "prebuild": "npm run legal:check"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

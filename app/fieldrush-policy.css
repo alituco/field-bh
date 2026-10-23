@@ -1,0 +1,97 @@
+.fieldrush-policy-page .legal-topline {
+  max-width: 760px;
+  padding-top: 42px;
+  font-size: 13px;
+}
+
+.fieldrush-policy-page .legal-topline a,
+.fieldrush-policy-page .legal-prose a,
+.fieldrush-policy-page .legal-copy a,
+.fieldrush-policy-page .legal-version-banner a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fieldrush-policy-page .legal-prose,
+.fieldrush-policy-page .legal-copy,
+.fieldrush-policy-page .legal-version-banner {
+  max-width: 760px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.fieldrush-policy-page .legal-prose h1 {
+  margin: 30px 0 24px;
+  font: 800 clamp(36px, 6vw, 62px)/1.06 "Outfit", sans-serif;
+  letter-spacing: -0.04em;
+}
+
+.fieldrush-policy-page .legal-prose h2,
+.fieldrush-policy-page .legal-copy h2 {
+  margin: 36px 0 16px;
+  font: 700 27px/1.2 "Outfit", sans-serif;
+  letter-spacing: -0.025em;
+  scroll-margin-top: 24px;
+}
+
+.fieldrush-policy-page .legal-prose p {
+  margin: 0 0 18px;
+}
+
+.fieldrush-policy-page .legal-table-wrap {
+  overflow-x: auto;
+  margin: 24px 0;
+}
+
+.fieldrush-policy-page table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.fieldrush-policy-page th,
+.fieldrush-policy-page td {
+  min-width: 115px;
+  padding: 12px;
+  border: 1px solid #d7ddcf;
+  text-align: left;
+  vertical-align: top;
+}
+
+.fieldrush-policy-page th {
+  background: #e8eddc;
+}
+
+.fieldrush-policy-page .legal-copy {
+  margin: 36px 0 72px;
+  border-top: 1px solid #d7ddcf;
+}
+
+.fieldrush-policy-page summary {
+  cursor: pointer;
+}
+
+.fieldrush-policy-page .legal-document-id {
+  color: #5d6856;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.fieldrush-policy-page .fieldrush-privacy-notice {
+  margin-bottom: 48px;
+}
+
+@media (max-width: 560px) {
+  .fieldrush-policy-page .legal-prose,
+  .fieldrush-policy-page .legal-copy,
+  .fieldrush-policy-page .legal-version-banner {
+    font-size: 14px;
+  }
+
+  .fieldrush-policy-page .legal-prose h2,
+  .fieldrush-policy-page .legal-copy h2 {
+    font-size: 24px;
+  }
+}
