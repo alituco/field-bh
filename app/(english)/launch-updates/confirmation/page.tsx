@@ -40,7 +40,7 @@ export default async function LaunchUpdatesConfirmation({
     <header className="fieldrush-privacy-header">
       <div className="fieldrush-privacy-shell">
         <Link className="fieldrush-privacy-brand" href="/">Fieldrush</Link>
-        <nav aria-label="Main navigation"><Link href="/launch-updates/privacy">Privacy</Link><a href="mailto:hello@fieldrush.gg">Contact</a></nav>
+        <nav aria-label="Main navigation"><Link href="/privacy">Privacy</Link><a href="mailto:hello@fieldrush.gg">Contact</a></nav>
       </div>
     </header>
     <main className="fieldrush-privacy-shell">

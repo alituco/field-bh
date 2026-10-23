@@ -97,16 +97,12 @@ and local deployments can never use the production signup database.
 
 ### Manage the list
 
-The signup privacy notice is at `/launch-updates/privacy`. Removal requests go to
+The signup privacy notice is at `/privacy`. Removal requests go to
 `hello@fieldrush.gg`. The existing admin remains restricted to active admin
 accounts. Before sending future launch updates, implement delivery and
 unsubscribe handling against this canonical production list.
 
 ## Legacy Season Zero waitlist configuration
-
-These retained pages describe the Bahrain pilot. The current US adult Season 0
-legal pages are separate; see [legal publication and rollout](docs/legal-publication.md)
-for the route map, exact document versions, and legacy-page caveats.
 
 Copy `.env.example` to `.env.local` and configure:
 

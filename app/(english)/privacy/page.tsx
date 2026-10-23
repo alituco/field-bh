@@ -1,14 +1,13 @@
-import { LegalDocumentPage } from "@/app/components/LegalPage";
-import { legalDocumentForRoute } from "@/app/lib/legal-content";
+import { FieldrushPrivacyContent } from "@/app/components/FieldrushPrivacyContent";
 import { pageMetadata } from "@/app/lib/fieldrush-site-metadata";
 
 export const metadata = pageMetadata({
   path: "/privacy",
-  title: "Privacy Policy | Fieldrush",
+  title: "Launch Updates Privacy | Fieldrush",
   description:
-    "How Fieldrush handles player accounts, bookings, ratings, recordings, privacy requests, and account deletion.",
+    "How Fieldrush stores and uses your email when you sign up for launch updates.",
 });
 
 export default function PrivacyPage() {
-  return <LegalDocumentPage document={legalDocumentForRoute("/privacy")} />;
+  return <FieldrushPrivacyContent />;
 }

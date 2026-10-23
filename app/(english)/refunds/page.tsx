@@ -1,13 +1,12 @@
-import { LegalDocumentPage } from "@/app/components/LegalPage";
-import { legalDocumentForRoute } from "@/app/lib/legal-content";
+import { InformationPageContent } from "@/app/components/InformationPageContent";
 import { pageMetadata } from "@/app/lib/fieldrush-site-metadata";
 
 export const metadata = pageMetadata({
   path: "/refunds",
-  title: "Cancellation & Refund Policy | Fieldrush",
-  description: "Season 0 cancellation windows, refunds, attendance review, injury requests, and preserved booking entitlements.",
+  title: "Return and Refund Policy | Field",
+  description: "Field's cancellation refunds, reliability deposits, failed-booking handling, and refund process for solo and clan matches.",
 });
 
 export default function RefundsPage() {
-  return <LegalDocumentPage document={legalDocumentForRoute("/refunds")} />;
+  return <InformationPageContent page="refunds" />;
 }

@@ -10,17 +10,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/privacy",
     "/terms",
     "/refunds",
-    "/participation",
-    "/support",
-    "/delete-account",
-    "/legal",
-    "/launch-updates/privacy",
     "/pricing",
   ];
 
   return pages.map((path) => ({
     url: `${fieldrushSiteUrl}${path}`,
-    lastModified: new Date("2026-10-23"),
+    lastModified: new Date("2026-08-11"),
     changeFrequency: path === "" ? ("weekly" as const) : ("monthly" as const),
     priority: path === "" ? 1 : 0.8,
   }));

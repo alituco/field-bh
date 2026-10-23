@@ -1,13 +1,12 @@
-import { LegalDocumentPage } from "@/app/components/LegalPage";
-import { legalDocumentForRoute } from "@/app/lib/legal-content";
+import { InformationPageContent } from "@/app/components/InformationPageContent";
 import { pageMetadata } from "@/app/lib/fieldrush-site-metadata";
 
 export const metadata = pageMetadata({
   path: "/terms",
-  title: "Terms of Service | Fieldrush",
-  description: "Fieldrush's US adult Season 0 terms for accounts, paid games, ratings, recordings, and community conduct.",
+  title: "Terms and Conditions | Field",
+  description: "The terms for using Field's website, app, organized matches, rankings, recordings, and related services.",
 });
 
 export default function TermsPage() {
-  return <LegalDocumentPage document={legalDocumentForRoute("/terms")} />;
+  return <InformationPageContent page="terms" />;
 }
