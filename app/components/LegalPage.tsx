@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import { legalDocuments, type LegalDocument, legalHeadingId } from "@/app/lib/legal-content";
+import { legalDocuments, type LegalDocument, legalHeadingId, legalEffectiveDate } from "@/app/lib/legal-content";
 import "@/app/fieldrush-privacy.css";
 import "@/app/fieldrush-policy.css";
 
@@ -63,7 +63,7 @@ export function LegalDocumentPage({ document, archived = false }: { document: Le
 
 export function LegalIndex() {
   return <LegalShell>
-    <div className="fieldrush-privacy-intro"><p className="fieldrush-privacy-eyebrow">SEASON 0</p><h1>Legal &amp; policies</h1><p className="fieldrush-privacy-lead">The policies for Fieldrush’s adult Season 0 games, effective November 21, 2026.</p></div>
+    <div className="fieldrush-privacy-intro"><p className="fieldrush-privacy-eyebrow">SEASON 0</p><h1>Legal &amp; policies</h1><p className="fieldrush-privacy-lead">The policies for Fieldrush’s adult Season 0 games, effective {legalEffectiveDate(legalDocuments[0].effectiveDate)}.</p></div>
     <div className="fieldrush-privacy-notice">
       {legalDocuments.map((document) => <section key={document.id}>
         <h2><Link href={document.route}>{document.title}</Link></h2>

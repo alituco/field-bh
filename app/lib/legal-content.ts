@@ -1,7 +1,15 @@
 import documents from "./legal-documents.json";
+import archivedDocuments from "./legal-archive.json";
 
 export const legalDocuments = documents;
+export const legalVersions = [...documents, ...archivedDocuments];
 export type LegalDocument = (typeof documents)[number];
+
+export function legalEffectiveDate(date: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
 
 export function legalDocumentForRoute(route: string): LegalDocument {
   const document = documents.find((entry) => entry.route === route);

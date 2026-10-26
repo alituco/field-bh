@@ -1,6 +1,43 @@
 {
-  "effectiveDate": "2026-11-21",
+  "effectiveDate": "2026-10-26",
   "documents": [
+    {
+      "id": "FR-PRIVACY-2026-10-26-V1",
+      "route": "/privacy",
+      "file": "FR-PRIVACY-2026-10-26-V1.md",
+      "sha256": "1afc21e98489275b984bca15e6dff7d45b397c07b985e51b485f91a9415ecde9",
+      "effectiveDate": "2026-10-26"
+    },
+    {
+      "id": "FR-TERMS-2026-10-26-V1",
+      "route": "/terms",
+      "file": "FR-TERMS-2026-10-26-V1.md",
+      "sha256": "3295a2512293fb11720874c0bcf61e32b16c00aaaf875d9f197be6ed523fc0d4",
+      "effectiveDate": "2026-10-26"
+    },
+    {
+      "id": "FR-PARTICIPATION-2026-10-26-V1",
+      "route": "/participation",
+      "file": "FR-PARTICIPATION-2026-10-26-V1.md",
+      "sha256": "0048cfa8cf7e926445197c5a654ac97acdbbc0d4f85273f55ef3a135cfd23149",
+      "effectiveDate": "2026-10-26"
+    },
+    {
+      "id": "FR-REFUNDS-2026-10-26-V1",
+      "route": "/refunds",
+      "file": "FR-REFUNDS-2026-10-26-V1.md",
+      "sha256": "9c510e8f4c5955998829802c4933e78cef118a5167cd03aa0108fbc8907d72b0",
+      "effectiveDate": "2026-10-26"
+    },
+    {
+      "id": "FR-RECORDING-2026-10-26-V1",
+      "route": "/participation#recording-notice",
+      "file": "FR-RECORDING-2026-10-26-V1.md",
+      "sha256": "fa00c4ae8b388ab4eb48e0ddae4ebdc4e04170cf0fa2c7497c01201485791e9f",
+      "effectiveDate": "2026-10-26"
+    }
+  ],
+  "archivedDocuments": [
     {
       "id": "FR-PRIVACY-2026-11-21-V1",
       "route": "/privacy",
