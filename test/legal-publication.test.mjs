@@ -6,9 +6,10 @@ import test from "node:test";
 const publication = new URL("../public/legal/versions/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", publication), "utf8"));
 const rendered = JSON.parse(readFileSync(new URL("../app/lib/legal-documents.json", import.meta.url), "utf8"));
+const archived = JSON.parse(readFileSync(new URL("../app/lib/legal-archive.json", import.meta.url), "utf8"));
 // These are the approved publication copies. Reading them does not record consent.
 // A later policy release needs a new ID; never silently replace accepted text.
-const approvedHashes = {
+const archivedHashes = {
   "FR-PRIVACY-2026-11-21-V1": "11e3bedc52767e2c964cec929d9052c1a0e22e63162dd2088b5f03d2ceef9b0e",
   "FR-TERMS-2026-11-21-V1": "551c9a5a05a48dd1e1532a4122d281ee76d7f06b092d947e398f19d5c838e1dc",
   "FR-PARTICIPATION-2026-11-21-V1": "2ce1c8e8abe83b3d65518ad79085e55d7d9a779ada1944e098f3bc2c587f10b6",
@@ -17,26 +18,45 @@ const approvedHashes = {
 };
 
 test("every rendered policy and download is the exact archived consent copy", () => {
-  assert.equal(manifest.effectiveDate, "2026-11-21");
-  assert.deepEqual(manifest.documents.map(({ id }) => id).sort(), Object.keys(approvedHashes).sort());
+  assert.equal(manifest.effectiveDate, "2026-10-26");
+  assert.deepEqual(manifest.documents.map(({ id }) => id).sort(), Object.keys(archivedHashes).map((id) => id.replace("2026-11-21", "2026-10-26")).sort());
   assert.equal(rendered.length, manifest.documents.length);
   for (const record of manifest.documents) {
     const bytes = readFileSync(new URL(record.file, publication));
     const hash = createHash("sha256").update(bytes).digest("hex");
-    assert.equal(hash, approvedHashes[record.id], record.id);
     assert.equal(record.sha256, hash);
     const page = rendered.find(({ id }) => id === record.id);
     assert.equal(page.markdown, bytes.toString("utf8"));
     assert.equal(page.sha256, hash);
     assert.equal(record.file, `${record.id}.md`);
-    assert.match(page.markdown, /\*\*Effective date:\*\* November 21, 2026/);
+    assert.equal(record.effectiveDate, "2026-10-26");
+    assert.match(page.markdown, /\*\*Effective date:\*\* October 26, 2026/);
+    const previous = archived.find(({ id }) => id === record.id.replace("2026-10-26", "2026-11-21"));
+    assert.ok(previous);
+    assert.equal(page.markdown, previous.markdown.replaceAll("2026-11-21", "2026-10-26").replaceAll("November 21, 2026", "October 26, 2026"), "Only the publication ID and effective date change");
     assert.doesNotMatch(page.markdown, /DRAFT|NOT YET EFFECTIVE|replace with approved|_{6,}/);
   }
 });
 
+test("previously published version files and permalinks remain intact", () => {
+  assert.deepEqual(manifest.archivedDocuments.map(({ id }) => id).sort(), Object.keys(archivedHashes).sort());
+  assert.equal(archived.length, Object.keys(archivedHashes).length);
+  for (const record of manifest.archivedDocuments) {
+    const bytes = readFileSync(new URL(record.file, publication));
+    const hash = createHash("sha256").update(bytes).digest("hex");
+    assert.equal(hash, archivedHashes[record.id]);
+    assert.equal(record.sha256, hash);
+    assert.equal(archived.find(({ id }) => id === record.id).markdown, bytes.toString("utf8"));
+  }
+  const route = readFileSync(new URL("../app/(english)/legal/versions/[version]/page.tsx", import.meta.url), "utf8");
+  assert.match(route, /legalVersions\.map/);
+  assert.match(route, /legalVersions\.find/);
+  assert.match(route, /legalEffectiveDate\(document\.effectiveDate\)/);
+});
+
 test("recording publications agree on the audience and retention", () => {
   for (const kind of ["PRIVACY", "PARTICIPATION", "RECORDING"]) {
-    const document = rendered.find(({ id }) => id === `FR-${kind}-2026-11-21-V1`);
+    const document = rendered.find(({ id }) => id === `FR-${kind}-2026-10-26-V1`);
     assert.match(document.markdown, /only to signed-in Fieldrush users/);
     assert.match(document.markdown, /not offered for anonymous public viewing/);
     assert.match(document.markdown, /at least 365 days/);
