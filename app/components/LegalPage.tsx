@@ -4,7 +4,7 @@ import { legalDocuments, type LegalDocument, legalHeadingId, legalEffectiveDate 
 import "@/app/fieldrush-privacy.css";
 import "@/app/fieldrush-policy.css";
 
-function LegalShell({ children }: { children: ReactNode }) {
+export function LegalShell({ children }: { children: ReactNode }) {
   return <div className="fieldrush-privacy-page fieldrush-policy-page">
     <a className="fieldrush-privacy-skip" href="#legal-content">Skip to content</a>
     <header className="fieldrush-privacy-header"><div className="fieldrush-privacy-shell">
@@ -70,6 +70,7 @@ export function LegalIndex() {
         <p><Link href={`/legal/versions/${document.id}`}>Preserved version</Link> · <a href={`/legal/versions/${document.file}`} download>Download text</a></p>
         <p className="legal-document-id">{document.id}</p>
       </section>)}
+      <section><h2><Link href="/referral-rules">Referral promotion rules</Link></h2><p>View the dedicated referral promotion rules page.</p></section>
       <section aria-labelledby="data-requests"><h2 id="data-requests">Privacy, recording and account requests</h2>
         <p>For a data copy, account deletion, recording review, removal of promotional content, or withdrawal of future promotional permission, email <a href="mailto:hello@fieldrush.gg">hello@fieldrush.gg</a>. Include the account name and contact details you use with Fieldrush, the request you want to make, and any relevant game date, link or timestamp.</p>
         <p>We may ask for information to verify your identity and locate the account or content. We will explain any information that must be retained and any limits on removal. Opening an email or reading this page does not submit or complete a request.</p>
