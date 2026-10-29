@@ -161,3 +161,21 @@ The destination pages do not submit privacy requests, record acceptance, enforce
 recording access, or change booking rules. The approved Participation document still calls for separate affirmative
 acceptance of the media terms in section 5 and says reading/downloading does not
 record acceptance. This links-only UI does not implement those acceptance records.
+
+## Referral promotion rules
+
+The referral promotion has a dedicated page at
+`https://www.fieldrush.gg/referral-rules`, also linked from `/legal`.
+
+Edit `public/legal/referral-rules.md` to replace the visible placeholder with the
+owner-approved official rules, including its document title. This plain Markdown
+file renders in the existing policy-page layout. The Apple non-sponsorship
+notice is rendered separately by the page and remains visible when the rules
+text is replaced.
+
+The placeholder is not a complete set of promotion rules. Add and check the
+actual rules before App Review or public release. It is separate from the
+immutable accepted-policy copies under `public/legal/versions/`; this page does
+not replace or revise those policies, record consent, or change the referral
+program's eligibility, dates, rewards, or payout behavior. The page is excluded
+from search indexing and is intentionally not added to the sitemap.
