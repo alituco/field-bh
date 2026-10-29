@@ -62,6 +62,8 @@ Share your code honestly and only where you have permission. Do not send spam or
 
 After the promotion ends, Fieldrush will verify the standings and any unresolved ties, then contact confirmed winners using the contact details on their accounts. Keep those details up to date.
 
+Gift cards will be sent to confirmed winners by **January 15, 2027**.
+
 Prizes are Amazon.com gift cards, not cash or Fieldrush wallet credit. Gift-card issuer terms apply. These rules do not create a separate wallet-credit reward for either person.
 
 ## Organizer and questions
