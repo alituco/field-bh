@@ -2,7 +2,7 @@
 export function withLaunchUpdatesForms(markup: string, device: "desktop" | "mobile") {
   let placement = 0;
   return withFieldrushLinks(markup).replace(
-    /<div style="([^"]*)">(<input aria-label="Email"[^>]*\/>)(<button data-fieldrush-action="subscribe"[^>]*>Get launch updates<\/button>)<\/div>/g,
+    /<div style="([^"]*)">(<input [^>]*aria-label="Email"[^>]*\/>)(<button data-fieldrush-action="subscribe"[^>]*>(?:Join the beta|Get launch updates)<\/button>)<\/div>/g,
     (_row, style: string, input: string, button: string) => {
       const source = `${device}-${placement++ === 0 ? "hero" : "footer"}`;
       const statusId = `launch-updates-status-${source}`;
@@ -12,8 +12,9 @@ export function withLaunchUpdatesForms(markup: string, device: "desktop" | "mobi
         `type="email" name="email" required maxlength="254" autocomplete="email" inputmode="email" aria-describedby="${consentId} ${statusId}"`,
       );
       const submitButton = button.replace("<button ", '<button type="submit" ');
+      const label = button.includes("Join the beta") ? "Join the Fieldrush beta" : "Get Fieldrush launch updates";
 
-      return `<form class="fieldrush-signup-form" data-launch-updates-source="${source}" aria-label="Get Fieldrush launch updates" action="/api/launch-updates" method="post">
+      return `<form class="fieldrush-signup-form" data-launch-updates-source="${source}" aria-label="${label}" action="/api/launch-updates" method="post">
         <input type="hidden" name="source" value="${source}"/>
         <div style="${style}">${emailInput}${submitButton}</div>
         <div class="fieldrush-signup-honeypot" aria-hidden="true"><label>Leave this field blank<input name="website" type="text" tabindex="-1" autocomplete="off"/></label></div>
@@ -26,8 +27,8 @@ export function withLaunchUpdatesForms(markup: string, device: "desktop" | "mobi
 
 export function withFieldrushLinks(markup: string) {
   return markup.replace(
-    /<span style="([^"]*)">(Privacy|Contact)<\/span>/g,
+    /<span (?:data-fieldrush-action="goAbout" )?style="([^"]*)">(About us|Help|Terms|Privacy|Contact)<\/span>/g,
     (_span, style: string, label: string) =>
-      `<a href="${label === "Privacy" ? "/privacy" : "mailto:hello@fieldrush.gg"}" style="${style};text-decoration:none">${label}</a>`,
+      `<a href="${({ "About us": "/about", Help: "/#faq", Terms: "/terms", Privacy: "/privacy", Contact: "mailto:hello@fieldrush.gg" } as Record<string, string>)[label]}" style="${style};text-decoration:none">${label}</a>`,
   );
 }

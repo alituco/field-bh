@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 export const fieldrushSiteUrl = "https://www.fieldrush.gg";
 
-const shareTitle = "Fieldrush: Ranked Pickup Soccer";
 const shareDescription =
   "Join refereed 7v7 soccer games solo. Earn skill rating, climb divisions, and make every game count.";
 const shareImage = {
@@ -46,8 +45,12 @@ export function pageMetadata({
 }
 
 export function fieldrushPageMetadata(path: "/" | "/about"): Metadata {
+  const title = path === "/" ? "Pickup Soccer in Tempe, AZ | Fieldrush" : "About Fieldrush | Ranked Pickup Soccer in Tempe";
+  const description = path === "/"
+    ? "Join ranked 7v7 pickup soccer in Tempe, Arizona. Phoenix-area players welcome. Sign up for closed beta games. App launches November 7."
+    : shareDescription;
   return {
-    ...pageMetadata({ path, title: shareTitle, description: shareDescription }),
-    title: { absolute: "Fieldrush" },
+    ...pageMetadata({ path, title, description }),
+    title: { absolute: title },
   };
 }
