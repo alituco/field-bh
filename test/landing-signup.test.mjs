@@ -3,7 +3,7 @@ import test from 'node:test';
 import { desktopHomeMarkup, mobileHomeMarkup, desktopAboutMarkup, mobileAboutMarkup } from '../app/components/fieldrushMarkup.ts';
 import { withLaunchUpdatesForms, withFieldrushLinks } from '../app/components/fieldrushSignupMarkup.ts';
 
-test('both beta and launch CTAs submit real accessible forms with their original placements', () => {
+test('both beta and waitlist CTAs submit real accessible forms with their original placements', () => {
   for (const [device, markup] of [['desktop', desktopHomeMarkup], ['mobile', mobileHomeMarkup]]) {
     const html = withLaunchUpdatesForms(markup, device);
     assert.equal((html.match(/<form /g) || []).length, 2);
@@ -15,10 +15,11 @@ test('both beta and launch CTAs submit real accessible forms with their original
     assert.equal((html.match(/name="email" required/g) || []).length, 2);
     assert.equal((html.match(/action="\/api\/launch-updates"/g) || []).length, 2);
     assert.match(html, /Join the beta/);
-    assert.match(html, /Get launch updates/);
+    assert.match(html, /Join the waitlist/);
     assert.doesNotMatch(html, /<sc-|\{\{|image-slot|Goes here once/);
     assert.match(html, /href="\/refunds"/);
     assert.match(html, /href="\/referral-rules"/);
+    assert.match(html, /href="https:\/\/www.instagram.com\/playfieldrush\/"/);
     assert.doesNotMatch(html, /You both get \$5|three hours before kickoff for a full refund/);
   }
 });

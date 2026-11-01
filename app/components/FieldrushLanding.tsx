@@ -114,7 +114,7 @@ export function FieldrushLanding({ page }: { page: Page }) {
       if (!response.ok || result?.joined !== true) {
         throw new Error(typeof result?.message === "string" ? result.message : "We couldn't save your email. Please try again.");
       }
-      status.textContent = "You’re on the launch updates list.";
+      status.textContent = "You’re on the Fieldrush waitlist.";
       form.reset();
     } catch (error) {
       if (!form.isConnected) return;
@@ -147,7 +147,7 @@ export function FieldrushLanding({ page }: { page: Page }) {
   const mobileMarkup = page === "home" ? homeMobile : aboutMobile;
   return <div className="fieldrush-page" data-fieldrush-page={page}>
     <div className="fieldrush-desktop-shell" style={{ zoom: desktopZoom, "--fieldrush-desktop-gutter": `${desktopGutter}px` } as CSSProperties}>
-      <div className="fieldrush-beta-banner"><strong>Beta games every Sunday, 4 PM</strong><button onClick={() => navigate("get")}>Join</button></div>
+      <div className="fieldrush-beta-banner"><strong>Sundays · 4 PM kickoff</strong><button onClick={() => navigate("get")}>Join</button></div>
       <header className={`fieldrush-desktop-header${scrolled ? " is-scrolled" : ""}`}>
         <button className="fieldrush-wordmark" onClick={() => navigate("top")}>Fieldrush</button>
         <nav aria-label="Main navigation">{desktopLinks.map(([key, label]) => <button key={key} className={page === "about" && key === "about" ? "is-active" : ""} onClick={() => navigate(key)}>{label}</button>)}</nav>
@@ -155,7 +155,7 @@ export function FieldrushLanding({ page }: { page: Page }) {
       <div className="fieldrush-desktop-content" onClick={handleContentClick} onSubmit={handleSignupSubmit} dangerouslySetInnerHTML={desktopMarkup} />
     </div>
     <div className="fieldrush-mobile-shell" style={{ zoom: width / 390 }}>
-      <div className="fieldrush-beta-banner"><strong>Beta games every Sunday, 4 PM</strong><button onClick={() => navigate("get")}>Join</button></div>
+      <div className="fieldrush-beta-banner"><strong>Sundays · 4 PM kickoff</strong><button onClick={() => navigate("get")}>Join</button></div>
       <header className={`fieldrush-mobile-header${scrolled || menuOpen ? " is-scrolled" : ""}`}>
         <button className="fieldrush-wordmark" onClick={() => navigate("top")}>Fieldrush</button>
         <button className="fieldrush-menu-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /><span /></button>
@@ -163,7 +163,7 @@ export function FieldrushLanding({ page }: { page: Page }) {
       {menuOpen && <div className="fieldrush-mobile-menu">
         <div className="fieldrush-menu-top"><button onClick={() => navigate("top")}>Fieldrush</button><button aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button></div>
         <nav aria-label="Mobile navigation">{mobileLinks.map(([key, label]) => <button key={key} onClick={() => navigate(key)}><span>{label}</span><span aria-hidden="true">›</span></button>)}</nav>
-        <p>App launches November 7.</p>
+        <p>App launches November 14.</p>
       </div>}
       <div className="fieldrush-mobile-content" onClick={handleContentClick} onSubmit={handleSignupSubmit} onScrollCapture={handleContentScroll} dangerouslySetInnerHTML={mobileMarkup} />
     </div>

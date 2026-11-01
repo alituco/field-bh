@@ -94,6 +94,9 @@
 }
 @media(prefers-reduced-motion:reduce){.fieldrush-page *{scroll-behavior:auto!important;transition:none!important}}
 @media(max-width:767px){
-  .fieldrush-mobile-content>div>div:first-child:has(.fieldrush-signup-status:not(:empty)){height:960px!important}
-  .fieldrush-mobile-content>div>div:first-child:has(.fieldrush-signup-status:not(:empty)) .fieldrush-hero-phone{top:460px!important}
+  .fieldrush-mobile-content>div>div:first-child:has(.fieldrush-signup-status:not(:empty)){height:1020px!important}
+  .fieldrush-mobile-content>div>div:first-child:has(.fieldrush-signup-status:not(:empty)) .fieldrush-hero-phone{top:520px!important}
 }
+
+.fieldrush-signup-offer{margin:12px 0 0;color:#F3EBD6;font:800 13px/1.5 "Plus Jakarta Sans",sans-serif}
+.fieldrush-prize-caption{position:relative;margin-bottom:20px;text-align:center;color:#E9CB7E;font:700 13px/1.4 "Plus Jakarta Sans",sans-serif}
