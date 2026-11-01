@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
-export default function InviteRedirect() {
-  redirect("/waitlist");
+export default function LegacyRedirect() {
+  permanentRedirect("/#get");
 }

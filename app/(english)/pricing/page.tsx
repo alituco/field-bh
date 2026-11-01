@@ -1,12 +1,5 @@
-import { InformationPageContent } from "@/app/components/InformationPageContent";
-import { pageMetadata } from "@/app/lib/fieldrush-site-metadata";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata = pageMetadata({
-  path: "/pricing",
-  title: "Field Prices | Clear Service Pricing",
-  description: "Clear Season Zero prices for Field solo matches, clan fixtures, reliability deposits, recordings, and venue partnerships.",
-});
-
-export default function PricingPage() {
-  return <InformationPageContent page="pricing" />;
+export default function LegacyRedirect() {
+  permanentRedirect("/#when");
 }

@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 import "@/app/fieldrush-privacy.css";
 
 export const metadata: Metadata = {
-  title: "Launch Updates | Fieldrush",
+  title: "Email Waitlist | Fieldrush",
   robots: { index: false, follow: false },
 };
 
 const messages = {
   joined: {
-    title: "You’re on the list.",
-    body: "We’ll email you when Fieldrush launches. Thanks for joining.",
+    title: "You’re on the Fieldrush waitlist.",
+    body: "Thanks for joining. Beta games kick off every Sunday at 4 PM. The app launches November 14; the first public game is November 22 at 4 PM.",
   },
   invalid: {
     title: "Check your email address.",
@@ -45,7 +45,7 @@ export default async function LaunchUpdatesConfirmation({
     </header>
     <main className="fieldrush-privacy-shell">
       <div className="fieldrush-privacy-intro">
-        <p className="fieldrush-privacy-eyebrow">LAUNCH UPDATES</p>
+        <p className="fieldrush-privacy-eyebrow">EMAIL WAITLIST</p>
         <h1>{message.title}</h1>
         <p className="fieldrush-privacy-lead">{message.body}</p>
         <p className="fieldrush-privacy-lead"><Link href="/" style={{ textDecoration: "underline" }}>Back to Fieldrush</Link></p>

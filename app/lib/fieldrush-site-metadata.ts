@@ -47,7 +47,7 @@ export function pageMetadata({
 export function fieldrushPageMetadata(path: "/" | "/about"): Metadata {
   const title = path === "/" ? "Pickup Soccer in Tempe, AZ | Fieldrush" : "About Fieldrush | Ranked Pickup Soccer in Tempe";
   const description = path === "/"
-    ? "Join ranked 7v7 pickup soccer in Tempe, Arizona. Phoenix-area players welcome. Sign up for closed beta games. App launches November 7."
+    ? "Join ranked 7v7 pickup soccer in Tempe, Arizona. Phoenix-area players welcome. Sign up for closed beta games. App launches November 14."
     : shareDescription;
   return {
     ...pageMetadata({ path, title, description }),

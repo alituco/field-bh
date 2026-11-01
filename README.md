@@ -1,11 +1,33 @@
 # Fieldrush public website
 
 The public website for `fieldrush.gg`, with the Fieldrush landing page, About
-page, and launch updates signup. The older Season Zero waitlist and venue routes
-are also retained in this repository.
+page, and email waitlist signup. Legacy `/waitlist`, `/apply`, and `/invite`
+URLs redirect to the homepage signup; `/pricing` redirects to game details and
+`/venues` redirects to the Tempe venue section.
 
 The site serves English only. The former `/ar` routes and language switcher have
 been removed. Waitlist submissions and responses do not use a language field.
+
+## Current public schedule and offers
+
+- Games kick off every Sunday at 4 PM, during beta and after public launch.
+- The app launches November 14, 2026. The first public game is Sunday,
+  November 22, 2026 at 4 PM.
+- Season 0 is underway. Beta games count toward rankings and prizes.
+- Season 0 has $850 in Amazon.com gift cards: outfield players and goalkeepers
+  each have a separate $300 pool ($150 / $100 / $50), plus $50 for each of the
+  top five eligible referrers. Referral qualification follows `/referral-rules`.
+- Players join beta through the email waitlist or by DM to Instagram
+  [@playfieldrush](https://www.instagram.com/playfieldrush/). Waitlist email
+  registration gets 50% off; no first-game restriction or registration deadline
+  has been supplied for the public copy. This website update does not implement
+  discount redemption in the player app.
+- Recordings and highlights are available. Marketing uses Tempe, AZ / Phoenix
+  area consistently.
+
+Keep desktop/mobile markup, sample app screens, navigation, metadata, and signup
+messages consistent when updating these facts. Historical legal version IDs and
+accepted publication copies are separate from marketing launch dates.
 
 ## Local development
 

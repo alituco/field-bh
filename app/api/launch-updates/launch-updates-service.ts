@@ -16,7 +16,7 @@ export const launchUpdateSources = [
 ] as const;
 
 export const launchUpdateMessages = {
-  success: "You’re on the launch updates list.",
+  success: "You’re on the Fieldrush waitlist.",
   invalid: "Please check the form and try again.",
   email: "Enter a valid email address.",
   unavailable: "Launch updates are temporarily unavailable. Please try again.",
