@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { desktopHomeMarkup, mobileHomeMarkup, desktopAboutMarkup, mobileAboutMarkup } from "./fieldrushMarkup";
 import { withFieldrushLinks, withLaunchUpdatesForms } from "./fieldrushSignupMarkup";
+import { trackWaitlistSignup } from "../lib/google-ads";
 
 // Keep these prop objects stable: React must not replace the form DOM during
 // scroll/resize renders, while a user is typing or a signup is in progress.
@@ -116,6 +117,7 @@ export function FieldrushLanding({ page }: { page: Page }) {
       }
       status.textContent = "You’re on the Fieldrush waitlist.";
       form.reset();
+      trackWaitlistSignup(result);
     } catch (error) {
       if (!form.isConnected) return;
       status.dataset.error = "true";

@@ -86,6 +86,7 @@ export function FieldrushPrivacyContent() {
         </article>
 
         <div className="fieldrush-privacy-contact">
+          <p>For website advertising measurement added November 2, 2026, see our <Link href="/ad-measurement">ad measurement notice</Link>.</p>
           <h2>Need help with your signup?</h2>
           <a href="mailto:hello@fieldrush.gg">Email hello@fieldrush.gg</a>
         </div>

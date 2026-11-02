@@ -19,7 +19,7 @@ export function withLaunchUpdatesForms(markup: string, device: "desktop" | "mobi
         <div style="${style}">${emailInput}${submitButton}</div>
         <div class="fieldrush-signup-honeypot" aria-hidden="true"><label>Leave this field blank<input name="website" type="text" tabindex="-1" autocomplete="off"/></label></div>
         <p class="fieldrush-signup-offer">Register your email on the waitlist to get 50% off.</p>
-        <p class="fieldrush-signup-consent" id="${consentId}">By signing up, you agree to receive Fieldrush launch updates by email. Unsubscribe anytime. <a href="/launch-updates/privacy">Privacy</a></p>
+        <p class="fieldrush-signup-consent" id="${consentId}">By signing up, you agree to receive Fieldrush launch updates by email. Unsubscribe anytime. <a href="/launch-updates/privacy">Privacy</a> · <a href="/ad-measurement">Ad measurement</a></p>
         <p class="fieldrush-signup-status" id="${statusId}" role="status" aria-live="polite" aria-atomic="true"></p>
       </form>`;
     },
