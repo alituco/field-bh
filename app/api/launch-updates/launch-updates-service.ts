@@ -171,7 +171,7 @@ export async function handleLaunchUpdates(request: Request, options: HandlerOpti
     }
     // The RPC returns saved only after its single-list transaction succeeds.
     if (result.status !== "saved") throw new RequestFailure(502, launchUpdateMessages.failed);
-    return success(200);
+    return json(200, { joined: true, saved: true, message: launchUpdateMessages.success });
   } catch (error) {
     if (error instanceof RequestFailure) return json(error.status, { message: error.userMessage });
     // Database errors, request bodies, email addresses and keys never enter logs

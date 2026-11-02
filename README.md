@@ -124,6 +124,35 @@ The email signup privacy notice is at `/launch-updates/privacy`. Removal request
 accounts. Before sending future launch updates, implement delivery and
 unsubscribe handling against this canonical production list.
 
+### Google Ads signup measurement
+
+Production renders the Google tag `AW-18552482202` once from the shared layout.
+Local builds and Vercel previews omit it. The exact signup conversion destination
+is in `app/lib/google-ads.ts`.
+
+All four homepage forms emit the signup conversion only after an OK API response
+with both `joined: true` and `saved: true`. The API adds `saved` only after the
+database confirms its transaction; honeypot responses omit it. A Join click,
+page view, failed request, or visit to the fallback confirmation URL does not
+emit a signup conversion. Blocking Google does not interrupt signup.
+
+The event uses the account snippet's nominal value of USD 1, not purchase revenue.
+No email or other form contents are passed to the conversion event, and ad
+personalization signals are disabled. The separate `/ad-measurement` notice is
+linked from the forms and launch privacy page; historical consent text is preserved.
+
+In Google Ads keep **Sign-up** as Primary with **Count: One** to avoid counting
+repeat submissions after the same ad interaction. This does not establish globally
+unique people: the database remains the source of truth for unique emails, while
+Ads reports attributed conversions. Native submissions with JavaScript disabled
+save normally but cannot fire a browser tag. Ad blockers can also prevent reporting.
+The tag handles ad-click attribution; no separate GA4 property or Tag Manager
+container is required. Website Join clicks are not a separate Ads conversion.
+
+Validate the real tag with Google Tag Assistant after deployment. Automated browser
+tests must intercept Google endpoints and the signup API so they neither send test
+conversions to Google nor add test addresses to the production list.
+
 ## Legacy Season Zero waitlist configuration
 
 Copy `.env.example` to `.env.local` and configure:

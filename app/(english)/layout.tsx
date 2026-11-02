@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { GoogleAdsTag } from "../components/GoogleAdsTag";
 import {
   fieldrushAppMetadata,
   fieldrushViewport,
@@ -29,7 +30,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><GoogleAdsTag />{children}</body>
     </html>
   );
 }

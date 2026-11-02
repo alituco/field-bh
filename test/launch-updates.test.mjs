@@ -55,7 +55,7 @@ test("signup normalizes email and saves consent into the single production list 
     const result = await handleLaunchUpdates(request({ ...signup, source, email: " PLAYER@EXAMPLE.COM " }, {
       "x-vercel-forwarded-for": "203.0.113.1", "x-forwarded-for": "198.51.100.1", "cf-connecting-ip": "192.0.2.1",
     }), options(mock));
-    assert.deepEqual(await outcome(result), { status: 200, body: { joined: true, message: launchUpdateMessages.success } });
+    assert.deepEqual(await outcome(result), { status: 200, body: { joined: true, saved: true, message: launchUpdateMessages.success } });
     assert.equal(mock.calls.length, 1);
     assert.equal(mock.calls[0].url, `${productionUrl}/rest/v1/rpc/save_launch_update`);
     assert.equal(mock.calls[0].method, "POST");
@@ -190,7 +190,7 @@ test("JSON submission responses remain JSON without a browser redirect", async (
   const result = await handleLaunchUpdateSubmission(request(), options(mock));
   assert.equal(result.headers.get("location"), null);
   assert.deepEqual(await outcome(result), {
-    status: 200, body: { joined: true, message: launchUpdateMessages.success },
+    status: 200, body: { joined: true, saved: true, message: launchUpdateMessages.success },
   });
 });
 
