@@ -2,8 +2,8 @@ export const APP_STORE_URL = "https://apps.apple.com/app/id6827873998";
 export const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=gg.fieldrush.app";
 
 const appStoreLinks = `<div class="fieldrush-store-links" role="group" aria-label="Download Fieldrush">
-  <a href="${APP_STORE_URL}" aria-label="Download Fieldrush on the App Store"><span>Download on the</span><strong>App Store</strong></a>
-  <a href="${GOOGLE_PLAY_URL}" aria-label="Get Fieldrush on Google Play"><span>Get it on</span><strong>Google Play</strong></a>
+  <a href="${APP_STORE_URL}"><img src="/store-badges/app-store.svg" width="120" height="40" alt="Download Fieldrush on the App Store"></a>
+  <a href="${GOOGLE_PLAY_URL}"><img src="/store-badges/google-play.svg" width="135" height="40" alt="Get Fieldrush on Google Play"></a>
 </div>`;
 
 const footerLinks: Record<string, string> = {
