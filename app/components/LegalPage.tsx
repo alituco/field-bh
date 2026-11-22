@@ -75,7 +75,7 @@ export function LegalIndex() {
         <p>For a data copy, account deletion, recording review, removal of promotional content, or withdrawal of future promotional permission, email <a href="mailto:hello@fieldrush.gg">hello@fieldrush.gg</a>. Include the account name and contact details you use with Fieldrush, the request you want to make, and any relevant game date, link or timestamp.</p>
         <p>We may ask for information to verify your identity and locate the account or content. We will explain any information that must be retained and any limits on removal. Opening an email or reading this page does not submit or complete a request.</p>
       </section>
-      <section><h2>Launch updates privacy</h2><p>The website’s email signup uses a separate notice. <Link href="/launch-updates/privacy">Read the launch updates privacy notice</Link>.</p></section>
+      <section><h2>Launch updates privacy</h2><p>A separate notice covers email addresses collected for launch updates. <Link href="/launch-updates/privacy">Read the launch updates privacy notice</Link>.</p></section>
     </div>
   </LegalShell>;
 }

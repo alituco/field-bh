@@ -1,8 +1,8 @@
 # Fieldrush public website
 
 The public website for `fieldrush.gg`, with the Fieldrush landing page, About
-page, and email waitlist signup. Legacy `/waitlist`, `/apply`, and `/invite`
-URLs redirect to the homepage signup; `/pricing` redirects to game details and
+page, and links to download Fieldrush on the App Store and Google Play. Legacy `/waitlist`, `/apply`, and `/invite`
+URLs redirect to the homepage download section; `/pricing` redirects to game details and
 `/venues` redirects to the Tempe venue section.
 
 The site serves English only. The former `/ar` routes and language switcher have
@@ -11,22 +11,16 @@ been removed. Waitlist submissions and responses do not use a language field.
 ## Current public schedule and offers
 
 - Games kick off every Sunday at 4 PM, during beta and after public launch.
-- The app launches November 14, 2026. The first public game is Sunday,
-  November 22, 2026 at 4 PM.
 - Season 0 is underway. Beta games count toward rankings and prizes.
 - Season 0 has $850 in Amazon.com gift cards: outfield players and goalkeepers
   each have a separate $300 pool ($150 / $100 / $50), plus $50 for each of the
   top five eligible referrers. Referral qualification follows `/referral-rules`.
-- Players join beta through the email waitlist or by DM to Instagram
-  [@playfieldrush](https://www.instagram.com/playfieldrush/). Waitlist email
-  registration gets 50% off; no first-game restriction or registration deadline
-  has been supplied for the public copy. This website update does not implement
-  discount redemption in the player app.
+- Players can download the app and book games from Fixtures.
 - Recordings and highlights are available. Marketing uses Tempe, AZ / Phoenix
   area consistently.
 
-Keep desktop/mobile markup, sample app screens, navigation, metadata, and signup
-messages consistent when updating these facts. Historical legal version IDs and
+Keep desktop/mobile markup, sample app screens, navigation, metadata, and download
+links consistent when updating these facts. Historical legal version IDs and
 accepted publication copies are separate from marketing launch dates.
 
 ## Local development
@@ -54,9 +48,9 @@ npm run build
 npm run build:cloudflare
 ```
 
-## Launch updates signup
+## Legacy launch updates signup
 
-The four landing page forms submit to `POST /api/launch-updates`. The server saves
+Earlier versions of the homepage submitted to `POST /api/launch-updates`. The endpoint saves
 email-only interest in the existing private `public.season_zero_waitlist` table
 in **Field Production**. This is the same table read by the production admin's
 **Interest** section and the older waitlist route. There is one real signup list.
@@ -105,9 +99,6 @@ requests. Success is returned only after the save transaction succeeds.
    server. Vercel supplies `VERCEL_ENV=production`; do not override it.
 4. Deploy this site after configuring those values. Missing configuration or
    migration returns temporary unavailability and never claims to save an email.
-5. Submit an address you control from the deployed form, confirm it appears in
-   production admin **Interest**, submit it again, and confirm there is one row
-   with the original consent time and placement. No email should be sent.
 
 ### Preview and local testing
 
@@ -130,28 +121,9 @@ Production renders the Google tag `AW-18552482202` once from the shared layout.
 Local builds and Vercel previews omit it. The exact signup conversion destination
 is in `app/lib/google-ads.ts`.
 
-All four homepage forms emit the signup conversion only after an OK API response
-with both `joined: true` and `saved: true`. The API adds `saved` only after the
-database confirms its transaction; honeypot responses omit it. A Join click,
-page view, failed request, or visit to the fallback confirmation URL does not
-emit a signup conversion. Blocking Google does not interrupt signup.
-
-The event uses the account snippet's nominal value of USD 1, not purchase revenue.
-No email or other form contents are passed to the conversion event, and ad
-personalization signals are disabled. The separate `/ad-measurement` notice is
-linked from the forms and launch privacy page; historical consent text is preserved.
-
-In Google Ads keep **Sign-up** as Primary with **Count: One** to avoid counting
-repeat submissions after the same ad interaction. This does not establish globally
-unique people: the database remains the source of truth for unique emails, while
-Ads reports attributed conversions. Native submissions with JavaScript disabled
-save normally but cannot fire a browser tag. Ad blockers can also prevent reporting.
-The tag handles ad-click attribution; no separate GA4 property or Tag Manager
-container is required. Website Join clicks are not a separate Ads conversion.
-
-Validate the real tag with Google Tag Assistant after deployment. Automated browser
-tests must intercept Google endpoints and the signup API so they neither send test
-conversions to Google nor add test addresses to the production list.
+Earlier homepage forms sent this conversion after the signup API confirmed a
+saved address. The current homepage links directly to the two stores. Privacy
+information about the website tag is available at `/ad-measurement`.
 
 ## Legacy Season Zero waitlist configuration
 
@@ -198,9 +170,8 @@ The Fieldrush landing page, About page, and signup privacy notice use
 
 The player app links to `/terms`, `/privacy`, `/participation`, `/recording`,
 and `/legal`. `/recording` redirects to `/participation#recording-notice`;
-`/refunds` is available from the policy index. The existing newsletter notice
-remains unchanged at `/launch-updates/privacy` and its email signup links point
-there. The homepage, About page, and their visible layouts are unchanged.
+`/refunds` is available from the policy index. The newsletter privacy notice is available at
+`/launch-updates/privacy` for existing subscribers.
 
 Approved publication copies are preserved under `public/legal/versions/`.
 `manifest.json` records each version and SHA-256 hash; the same copies render at

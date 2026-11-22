@@ -11,16 +11,18 @@
 .fieldrush-desktop-header nav button.is-active{box-shadow:inset 0 -2px 0 #F3EBD6}
 .fieldrush-mobile-header,.fieldrush-mobile-menu{display:none}
 .fieldrush-desktop-content,.fieldrush-mobile-content{width:100%}
-.fieldrush-page [data-fieldrush-action="subscribe"],.fieldrush-page [data-fieldrush-action="goAbout"]{cursor:pointer}
-.fieldrush-signup-form{position:relative;margin:0;max-width:520px}
-.fieldrush-signup-honeypot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.fieldrush-signup-consent{margin:10px 0 0;color:#E8EEE6;font:500 11px/1.5 "Plus Jakarta Sans",sans-serif}
-.fieldrush-signup-consent a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.fieldrush-signup-status{margin:8px 0 0;color:#fff;font:700 13px/1.5 "Plus Jakarta Sans",sans-serif}
-.fieldrush-signup-status:empty{position:absolute;margin:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.fieldrush-signup-status[data-error="true"]{color:#FFE1B5}
-.fieldrush-signup-form button:disabled{opacity:.7;cursor:wait}
-.fieldrush-signup-form input:focus-visible,.fieldrush-signup-form button:focus-visible{outline:3px solid #C7DD9B!important;outline-offset:3px}
+.fieldrush-page [data-fieldrush-action="goAbout"]{cursor:pointer}
+.fieldrush-store-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fieldrush-store-links a{
+  display:flex;flex-direction:column;justify-content:center;gap:1px;
+  min-width:146px;min-height:56px;box-sizing:border-box;padding:7px 20px;
+  border:1px solid #C7DD9B;border-radius:13px;background:#14251A;color:#FAF7EF;
+  text-decoration:none;line-height:1;transition:background-color .15s, border-color .15s;
+}
+.fieldrush-store-links a:hover{background:#203F29;border-color:#fff}
+.fieldrush-store-links a span{font:600 11px/1.2 "Plus Jakarta Sans",sans-serif;color:#E0E9DB}
+.fieldrush-store-links a strong{font:700 23px/1.05 Outfit,sans-serif;letter-spacing:-.02em}
+.fieldrush-download-link{color:inherit;text-underline-offset:3px}
 /* Keep the reference content size while backgrounds fill wide monitors. */
 @media(min-width:1801px){
   .fieldrush-desktop-content>div>div{
@@ -58,7 +60,6 @@
   }
 }
 @media(max-width:767px){
-  .fieldrush-mobile-shell [data-launch-updates-source="mobile-hero"] .fieldrush-signup-status{max-width:248px}
   .fieldrush-page [data-sec]{scroll-margin-top:64px}
   .fieldrush-desktop-shell{display:none}
   .fieldrush-mobile-shell{position:relative;display:block;width:390px;margin:0 auto}
@@ -72,31 +73,27 @@
   .fieldrush-menu-top button:last-child{font-size:36px;font-weight:500}
   .fieldrush-mobile-menu nav{display:flex;flex-direction:column}
   .fieldrush-mobile-menu nav button{display:flex;width:100%;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid rgba(255,255,255,.1);padding:16px 0;background:transparent;color:#F3EBD6;cursor:pointer;font:800 25px/1 Outfit,sans-serif;letter-spacing:-.02em;text-align:left}
-  .fieldrush-mobile-menu p{margin-top:auto;color:#F3EBD6;font:700 18px/1.1 Outfit,sans-serif}
 }
-/* The beta announcement stays above navigation, as in the supplied design. */
-.fieldrush-beta-banner{position:fixed;top:0;z-index:31;display:flex;align-items:center;justify-content:center;gap:12px;width:1200px;height:44px;background:#1F3D26;color:#F3EBD6;font:600 14px/1 "Plus Jakarta Sans",sans-serif}
-.fieldrush-beta-banner button{min-height:28px;padding:0 12px;border:0;border-radius:7px;background:#F3EBD6;color:#14201A;font:800 12px/1 "Plus Jakarta Sans",sans-serif;cursor:pointer}
+/* Keep the download shortcut visible above the main navigation. */
+.fieldrush-download-banner{position:fixed;top:0;z-index:31;display:flex;align-items:center;justify-content:center;gap:12px;width:1200px;height:44px;background:#1F3D26;color:#F3EBD6;font:600 14px/1 "Plus Jakarta Sans",sans-serif}
+.fieldrush-download-banner button{min-height:28px;padding:0 12px;border:0;border-radius:7px;background:#F3EBD6;color:#14201A;font:800 12px/1 "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .fieldrush-desktop-header{top:44px}
 .fieldrush-desktop-content{padding-top:44px}
 .fieldrush-page [data-sec]{scroll-margin-top:124px}
 .fieldrush-page h1{margin-top:10px}
 .fieldrush-page a:focus-visible,.fieldrush-page button:focus-visible{outline:3px solid #C7DD9B;outline-offset:4px}
-@media(min-width:1801px){.fieldrush-desktop-shell>.fieldrush-beta-banner{margin-left:calc(-1 * var(--fieldrush-desktop-gutter));width:calc(1200px + 2 * var(--fieldrush-desktop-gutter))}}
+@media(min-width:1801px){.fieldrush-desktop-shell>.fieldrush-download-banner{margin-left:calc(-1 * var(--fieldrush-desktop-gutter));width:calc(1200px + 2 * var(--fieldrush-desktop-gutter))}}
 @media(max-width:767px){
-  .fieldrush-beta-banner{width:390px;height:40px;gap:9px;font-size:12px}
-  .fieldrush-beta-banner button{min-height:24px;padding:0 9px;font-size:11.5px}
+  .fieldrush-store-links{gap:10px}
+  .fieldrush-store-links a{min-width:136px;min-height:52px;padding-inline:16px}
+  .fieldrush-download-banner{width:390px;height:40px;gap:9px;font-size:12px}
+  .fieldrush-download-banner button{min-height:24px;padding:0 9px;font-size:11.5px}
   .fieldrush-mobile-header{top:40px}
   .fieldrush-mobile-content{padding-top:40px}
   .fieldrush-page [data-sec]{scroll-margin-top:112px}
   .fieldrush-mobile-menu{overflow-y:auto;max-height:100dvh;min-height:100dvh}
-  .fieldrush-mobile-shell [data-launch-updates-source="mobile-hero"] .fieldrush-signup-status{max-width:none}
 }
 @media(prefers-reduced-motion:reduce){.fieldrush-page *{scroll-behavior:auto!important;transition:none!important}}
-@media(max-width:767px){
-  .fieldrush-mobile-content>div>div:first-child:has(.fieldrush-signup-status:not(:empty)){height:1020px!important}
-  .fieldrush-mobile-content>div>div:first-child:has(.fieldrush-signup-status:not(:empty)) .fieldrush-hero-phone{top:520px!important}
-}
 
-.fieldrush-signup-offer{margin:12px 0 0;color:#F3EBD6;font:800 13px/1.5 "Plus Jakarta Sans",sans-serif}
+
 .fieldrush-prize-caption{position:relative;margin-bottom:20px;text-align:center;color:#E9CB7E;font:700 13px/1.4 "Plus Jakarta Sans",sans-serif}
