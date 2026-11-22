@@ -10,19 +10,19 @@ export const metadata: Metadata = {
 const messages = {
   joined: {
     title: "You’re on the Fieldrush waitlist.",
-    body: "Thanks for joining. Beta games kick off every Sunday at 4 PM. The app launches November 14; the first public game is November 22 at 4 PM.",
+    body: "Thanks for joining. You can now find games and book a spot in the Fieldrush app.",
   },
   invalid: {
     title: "Check your email address.",
-    body: "Your email wasn’t saved. Go back and enter a valid email address to try again.",
+    body: "Your email wasn’t saved. You can download Fieldrush to find a game.",
   },
   "rate-limited": {
     title: "Give it a few minutes.",
-    body: "There have been too many signup attempts. Please wait a few minutes before trying again.",
+    body: "There have been too many signup attempts. You can download Fieldrush to find a game.",
   },
   unavailable: {
     title: "We couldn’t save your email.",
-    body: "Please try again later. If you need help, contact hello@fieldrush.gg.",
+    body: "For help with your email, contact hello@fieldrush.gg.",
   },
 } as const;
 
@@ -48,7 +48,7 @@ export default async function LaunchUpdatesConfirmation({
         <p className="fieldrush-privacy-eyebrow">EMAIL WAITLIST</p>
         <h1>{message.title}</h1>
         <p className="fieldrush-privacy-lead">{message.body}</p>
-        <p className="fieldrush-privacy-lead"><Link href="/" style={{ textDecoration: "underline" }}>Back to Fieldrush</Link></p>
+        <p className="fieldrush-privacy-lead"><Link href="/#get" style={{ textDecoration: "underline" }}>Download the app</Link></p>
       </div>
     </main>
   </div>;
