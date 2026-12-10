@@ -2,7 +2,7 @@ import Script from "next/script";
 import { GOOGLE_ADS_ID } from "../lib/google-ads";
 
 export function GoogleAdsTag() {
-  // Keep local development and Vercel previews out of the real Ads account.
+  // Keep local development and Vercel previews out of the real Ads account
   if (process.env.VERCEL_ENV !== "production") return null;
 
   return <>
