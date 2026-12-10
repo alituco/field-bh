@@ -1,0 +1,45 @@
+.bahrain-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  color: #faf7ef;
+  background: repeating-linear-gradient(135deg, #234c32 0 80px, #295638 80px 160px);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.bahrain-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: min(100% - 3rem, 70rem);
+  margin-inline: auto;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid #ffffff40;
+}
+.bahrain-wordmark {
+  font: 800 1.6rem/1 Outfit, system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+.bahrain-market-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: .8rem;
+  border: 1px solid #faf7ef85;
+  border-radius: .5rem;
+  text-align: center;
+  font-size: .875rem;
+  font-weight: 700;
+}
+.bahrain-page a:focus-visible { outline: 3px solid #cfff46; outline-offset: 4px; }
+.bahrain-main {
+  width: min(100% - 3rem, 70rem);
+  margin: auto;
+  padding-block: 5rem 8rem;
+}
+.bahrain-label { margin: 0 0 1rem; font-size: 1.125rem; font-weight: 800; }
+.bahrain-main h1 {
+  margin: 0;
+  font: 800 clamp(3.2rem, 11vw, 8rem)/.98 Outfit, system-ui, sans-serif;
+  letter-spacing: -.05em;
+}

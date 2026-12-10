@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { desktopHomeMarkup, mobileHomeMarkup, desktopAboutMarkup, mobileAboutMarkup } from "./fieldrushMarkup";
-import { initialFieldrushCity, parseFieldrushCity, type FieldrushCity } from "../lib/fieldrush-city";
 import { withFieldrushLinks } from "../lib/fieldrush-links";
 
 const homeDesktop = { __html: withFieldrushLinks(desktopHomeMarkup) };
@@ -11,20 +10,12 @@ const homeMobile = { __html: withFieldrushLinks(mobileHomeMarkup) };
 const aboutDesktop = { __html: withFieldrushLinks(desktopAboutMarkup) };
 const aboutMobile = { __html: withFieldrushLinks(mobileAboutMarkup) };
 
-function chooseCity(root: HTMLElement, city: FieldrushCity) {
-  root.dataset.city = city;
-  root.querySelectorAll<HTMLButtonElement>("[data-pick]").forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.pick === city));
-  });
-}
-
 type Page = "home" | "about";
 const desktopLinks = [["cities", "Cities"], ["how", "How it works"], ["divisions", "Divisions"], ["rewards", "Rewards"], ["prizes", "Prizes"], ["faq", "FAQ"], ["about", "About us"]] as const;
 const mobileLinks = [["when", "Game details"], ["cities", "Cities"], ["how", "How it works"], ["divisions", "Divisions"], ["rewards", "Rewards"], ["prizes", "Season 0 prizes"], ["faq", "FAQ"], ["about", "About us"], ["get", "Download the app"]] as const;
 
 export function FieldrushLanding({ page }: { page: Page }) {
   const router = useRouter();
-  const root = useRef<HTMLDivElement>(null);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const menuClose = useRef<HTMLButtonElement>(null);
   const [width, setWidth] = useState<number | null>(null);
@@ -58,20 +49,6 @@ export function FieldrushLanding({ page }: { page: Page }) {
       window.removeEventListener("popstate", followHash);
     };
   }, [page, width]);
-
-  useEffect(() => {
-    const node = root.current;
-    if (page !== "home" || !node) return;
-    const sync = () => {
-      let saved = null;
-      try { saved = window.localStorage.getItem("fieldrush-city"); } catch { /* optional preference */ }
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      chooseCity(node, initialFieldrushCity(window.location.search, saved, timezone));
-    };
-    sync();
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, [page]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -113,15 +90,6 @@ export function FieldrushLanding({ page }: { page: Page }) {
 
   function handleContentClick(event: React.MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
-    const city = parseFieldrushCity(target.closest<HTMLButtonElement>("button[data-pick]")?.dataset.pick ?? null);
-    if (city && root.current) {
-      chooseCity(root.current, city);
-      try { window.localStorage.setItem("fieldrush-city", city); } catch { /* optional preference */ }
-      const url = new URL(window.location.href);
-      url.searchParams.set("city", city);
-      window.history.replaceState(null, "", url);
-      return;
-    }
     const actionNode = target.closest<HTMLElement>("[data-fieldrush-action]");
     const action = actionNode?.dataset.fieldrushAction;
     if (action === "goAbout") { navigate("about"); return; }
@@ -143,7 +111,7 @@ export function FieldrushLanding({ page }: { page: Page }) {
 
   const desktopMarkup = page === "home" ? homeDesktop : aboutDesktop;
   const mobileMarkup = page === "home" ? homeMobile : aboutMobile;
-  return <div className="fieldrush-page" ref={root} data-fieldrush-page={page} data-city="phoenix">
+  return <div className="fieldrush-page" data-fieldrush-page={page} data-city="phoenix">
     <div className="fieldrush-desktop-shell" style={{ zoom: desktopZoom, "--fieldrush-desktop-gutter": `${desktopGutter}px` } as CSSProperties}>
       <div className="fieldrush-download-banner"><strong>Fieldrush for iPhone and Android</strong><button onClick={() => navigate("get")}>Download the app now</button></div>
       <header className={`fieldrush-desktop-header${scrolled ? " is-scrolled" : ""}`}>

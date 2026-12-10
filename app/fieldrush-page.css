@@ -100,8 +100,8 @@
 .fr-city-section h2 span { color: #386641; }
 .fr-city-intro, .fr-city-card p:not(.fr-city-status) { margin: 12px 0 0; color: #3f5140; font: 600 17px/1.55 "Plus Jakarta Sans", sans-serif; }
 .fr-city-choices { display: flex; gap: 10px; flex-wrap: wrap; margin: 26px 0 22px; }
-.fr-city-pill { min-height: 48px; padding: 0 22px; background: #fff; color: #22301f; border: 1.5px solid #d9d1bd; border-radius: 999px; font-size: 16px; font-weight: 800; cursor: pointer; }
-.fr-city-pill[aria-pressed="true"] { background: #22301f; color: #fff; border-color: #22301f; }
+.fr-city-pill { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: #fff; color: #22301f; border: 1.5px solid #d9d1bd; border-radius: 999px; font-size: 16px; font-weight: 800; cursor: pointer; }
+.fr-city-pill[aria-current="page"] { background: #22301f; color: #fff; border-color: #22301f; }
 .fr-city-card { display: flex; align-items: center; justify-content: space-between; gap: 20px 36px; border: 1px solid #e6dfcb; border-radius: 18px; background: #fffdf6; padding: 30px; }
 .fr-city-card h3 { font-size: 34px; margin-top: 8px; }
 .fr-city-card a { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 8px; padding: 10px 16px; background: #22301f; color: #fff; font-size: 14px; font-weight: 800; text-align: center; }
@@ -113,5 +113,5 @@
   .fr-city-card { display: block; padding: 22px; }
   .fr-city-card h3 { font-size: 27px; }
   .fr-city-card a { margin-top: 18px; }
-  .fr-city-pill { min-height: 45px; }
+  .fr-city-pill { display: inline-flex; align-items: center; min-height: 45px; }
 }
