@@ -90,3 +90,28 @@
 
 
 .fieldrush-prize-caption{position:relative;margin-bottom:20px;text-align:center;color:#E9CB7E;font:700 13px/1.4 "Plus Jakarta Sans",sans-serif}
+
+/* City selector on the Option D homepage. */
+[data-city="phoenix"] .fr-only-bahrain,
+[data-city="bahrain"] .fr-only-phoenix { display: none !important; }
+.fr-city-section { background: #faf7ef; padding: 92px 80px 96px; border-bottom: 1px solid #e6dfcb; }
+.fr-city-eyebrow, .fr-city-status { margin: 0; color: #55654a; font-size: 13px; font-weight: 800; line-height: 1.4; letter-spacing: .14em; }
+.fr-city-section h2, .fr-city-card h3 { margin: 14px 0 0; font: 800 54px/1.06 Outfit, sans-serif; letter-spacing: -.035em; color: #22301f; }
+.fr-city-section h2 span { color: #386641; }
+.fr-city-intro, .fr-city-card p:not(.fr-city-status) { margin: 12px 0 0; color: #3f5140; font: 600 17px/1.55 "Plus Jakarta Sans", sans-serif; }
+.fr-city-choices { display: flex; gap: 10px; flex-wrap: wrap; margin: 26px 0 22px; }
+.fr-city-pill { min-height: 48px; padding: 0 22px; background: #fff; color: #22301f; border: 1.5px solid #d9d1bd; border-radius: 999px; font-size: 16px; font-weight: 800; cursor: pointer; }
+.fr-city-pill[aria-pressed="true"] { background: #22301f; color: #fff; border-color: #22301f; }
+.fr-city-card { display: flex; align-items: center; justify-content: space-between; gap: 20px 36px; border: 1px solid #e6dfcb; border-radius: 18px; background: #fffdf6; padding: 30px; }
+.fr-city-card h3 { font-size: 34px; margin-top: 8px; }
+.fr-city-card a { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 8px; padding: 10px 16px; background: #22301f; color: #fff; font-size: 14px; font-weight: 800; text-align: center; }
+.fr-city-contact { display: inline-block; margin-top: 20px; color: #386641; font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.fr-city-section :is(a,button):focus-visible { outline-color: #386641; }
+@media(max-width:767px) {
+  .fr-city-section { padding: 52px 24px 58px; }
+  .fr-city-section h2 { font-size: 38px; }
+  .fr-city-card { display: block; padding: 22px; }
+  .fr-city-card h3 { font-size: 27px; }
+  .fr-city-card a { margin-top: 18px; }
+  .fr-city-pill { min-height: 45px; }
+}
