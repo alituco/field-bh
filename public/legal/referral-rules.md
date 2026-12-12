@@ -6,9 +6,9 @@ The top five eligible referrers each win a **US$50 Amazon.com gift card**. You n
 
 ## Promotion dates
 
-This is the **Season 0 referral challenge**. The promotion starts at **12:00 a.m. on October 1, 2026**, and closes at **12:00 a.m. on January 1, 2027**, Arizona time (**America/Phoenix**). December 31, 2026 is the final included day. A referral must qualify before the closing time to count.
+We’ve extended the **Season 0 referral challenge** from December 31, 2026 through **March 31, 2027**. All existing qualifying referrals still count.
 
-These dates match the Season 0 promotion period recorded in Fieldrush. All deadlines in these rules use Arizona time.
+The challenge began at **12:00 a.m. on October 1, 2026** and closes at **12:00 a.m. on April 1, 2027**. A referral must qualify before the closing time to count. All deadlines use Arizona time (**America/Phoenix**).
 
 ## The prizes
 
@@ -62,7 +62,7 @@ Share your code honestly and only where you have permission. Do not send spam or
 
 After the promotion ends, Fieldrush will verify the standings and any unresolved ties, then contact confirmed winners using the contact details on their accounts. Keep those details up to date.
 
-Gift cards will be sent to confirmed winners by **January 15, 2027**.
+Gift cards will be sent to confirmed winners by **April 15, 2027**.
 
 Prizes are Amazon.com gift cards, not cash or Fieldrush wallet credit. Gift-card issuer terms apply. These rules do not create a separate wallet-credit reward for either person.
 

@@ -9,6 +9,15 @@ const stores = [
 ];
 
 for (const [layout, markup] of [['desktop', desktopHomeMarkup], ['mobile', mobileHomeMarkup]]) {
+  test(`${layout} rewards keep division progress separate from referral prizes`, () => {
+    const rewards = markup.split('data-sec="rewards"')[1]?.split('data-sec=')[0];
+    assert.ok(rewards);
+    assert.doesNotMatch(rewards, /wallet|credit|\$7\b|move up, play free/i);
+    assert.match(rewards, /Division 3 starts at a skill rating of 1,100/);
+    assert.match(rewards, /top 5 eligible referrers each win a \$50 Amazon\.com gift card/i);
+    assert.match(rewards, /href="\/referral-rules"/);
+  });
+
   test(`${layout} homepage offers both stores in the hero and download section`, () => {
     const html = withFieldrushLinks(markup);
     const hero = html.split('data-sec="when"')[0];
