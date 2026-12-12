@@ -78,3 +78,13 @@ test("the release preserves saved booking rules and separate media acknowledgmen
   assert.match(participation, /routine booking must not silently reinstate withdrawn promotional permission/);
   assert.match(participation, /Reading or downloading this public copy does not sign it or record acceptance/);
 });
+
+test("Season 0 referrals keep existing entries and close at Phoenix midnight after March 31", () => {
+  const rules = readFileSync(new URL("../public/legal/referral-rules.md", import.meta.url), "utf8");
+  assert.match(rules, /through \*\*March 31, 2027\*\*/);
+  assert.match(rules, /existing qualifying referrals still count/);
+  assert.match(rules, /closes at \*\*12:00 a\.m\. on April 1, 2027\*\*/);
+  assert.match(rules, /America\/Phoenix/);
+  assert.match(rules, /Gift cards will be sent to confirmed winners by \*\*April 15, 2027\*\*/);
+  assert.doesNotMatch(rules, /January (?:1|15), 2027/);
+});
