@@ -105,9 +105,9 @@
 .fr-city-card ul { list-style: none; padding: 0 30px; margin: 0; }
 .fr-game { display: flex; align-items: center; gap: 30px; padding: 26px 0; }
 .fr-game + .fr-game { border-top: 1px solid #e6dfcb; }
-.fr-game time { display: grid; flex: none; width: 155px; gap: 5px; border-right: 1px solid #dfd8c6; }
-.fr-game time span { font: 800 13px/1.4 "Plus Jakarta Sans", sans-serif; color: #45604a; text-transform: uppercase; letter-spacing: .09em; }
-.fr-game time strong, .fr-game h3 { margin: 0; font: 800 26px/1.1 Outfit, sans-serif; letter-spacing: -.025em; }
+.fr-game-time { display: grid; flex: none; width: 155px; gap: 5px; border-right: 1px solid #dfd8c6; }
+.fr-game-time span { font: 800 13px/1.4 "Plus Jakarta Sans", sans-serif; color: #45604a; text-transform: uppercase; letter-spacing: .09em; }
+.fr-game strong, .fr-game h3 { margin: 0; font: 800 26px/1.1 Outfit, sans-serif; letter-spacing: -.025em; }
 .fr-game-venue { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .fr-game-venue > span, .fr-games-footer p, .fr-game-message { margin: 0; color: #3f5140; font: 600 15px/1.5 "Plus Jakarta Sans", sans-serif; }
 .fr-game-venue > span span { padding: 0 3px; }
@@ -115,6 +115,27 @@
 .fr-game-availability::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #388149; }
 .fr-game-availability[data-full="true"] { background: #eeeae0; color: #595748; }
 .fr-game-availability[data-full="true"]::before { background: currentColor; }
+.fr-games-announcement { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+/* Match each placeholder to the same line height as the loaded text. */
+.fr-game-skeleton :is(.fr-game-time, .fr-game-venue) > * { display: grid; align-items: center; height: 1lh; }
+.fr-game-skeleton .fr-game-time span { width: 7.4em; }
+.fr-game-skeleton .fr-game-time strong { width: 4.4em; }
+.fr-game-skeleton .fr-game-venue strong { width: 6em; }
+.fr-game-skeleton:nth-child(even) .fr-game-venue strong { width: 7.5em; }
+.fr-game-skeleton .fr-game-venue span { width: 10em; }
+.fr-game-skeleton :is(.fr-game-time, .fr-game-venue) > *::before { content: ""; height: .74em; border-radius: 5px; }
+.fr-game-skeleton .fr-game-availability::before { width: 3.75em; height: 1lh; background: none; }
+.fr-game-skeleton :is(.fr-game-time, .fr-game-venue) > *::before,
+.fr-game-skeleton .fr-game-availability { background: #e6e8de; }
+@media (prefers-reduced-motion: no-preference) {
+  .fr-game-skeleton :is(.fr-game-time, .fr-game-venue) > *::before,
+  .fr-game-skeleton .fr-game-availability {
+    background-image: linear-gradient(105deg, transparent 35%, #f7f7f0 50%, transparent 65%);
+    background-size: 250% 100%;
+    animation: fr-game-shimmer 1.6s ease-in-out infinite;
+  }
+}
+@keyframes fr-game-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .fr-game-message { padding: 36px 30px; font-size: 18px; font-weight: 700; }
 .fr-game-message button { background: none; border: none; color: #386641; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .fr-games-footer { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 30px; border-top: 1px solid #e6dfcb; background: #f5f2e7; }
@@ -130,10 +151,11 @@
   .fr-city-pill { min-height: 45px; }
   .fr-city-card ul { padding: 0 18px; }
   .fr-game { position: relative; flex-direction: column; gap: 10px; align-items: start; padding: 20px 0; }
-  .fr-game time { display: flex; align-items: baseline; gap: 9px; width: auto; border: none; }
-  .fr-game time span { font-size: 12px; letter-spacing: .055em; }
-  .fr-game time strong { font: 800 14px/1.4 "Plus Jakarta Sans", sans-serif; color: #386641; letter-spacing: -.01em; }
-  .fr-game h3 { font-size: 23px; }
+  .fr-game-time { display: flex; align-items: baseline; gap: 9px; width: auto; border: none; }
+  .fr-game-time span { font-size: 12px; letter-spacing: .055em; }
+  .fr-game-time strong { font: 800 14px/1.4 "Plus Jakarta Sans", sans-serif; color: #386641; letter-spacing: -.01em; }
+  .fr-game h3, .fr-game-venue strong { font-size: 23px; }
+  .fr-game-skeleton .fr-game-time { align-items: center; }
   .fr-game-venue { gap: 4px; }
   .fr-game-venue > span, .fr-games-footer p { font-size: 14px; }
   .fr-game-availability { position: absolute; top: 17px; right: 0; font-size: 12px; padding: 5px 10px; gap: 6px; }

@@ -71,6 +71,20 @@ export function useCityGames(enabled: boolean) {
   return { city, select, retry, games: schedule?.city === city ? schedule.games : undefined };
 }
 
+function GameSkeletons() {
+  return (
+    <ul aria-hidden="true">
+      {[0, 1].map(index => (
+        <li key={index} className="fr-game fr-game-skeleton">
+          <div className="fr-game-time"><span /><strong /></div>
+          <div className="fr-game-venue"><strong /><span /></div>
+          <span className="fr-game-availability" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function GameRow({ game }: { game: PublicGame }) {
   const { timeZone, venue, capacity, priceFils, currency } = game;
   const kickoff = new Date(game.startsAt);
@@ -83,7 +97,7 @@ function GameRow({ game }: { game: PublicGame }) {
   const side = capacity / 2;
   return (
     <li className="fr-game">
-      <time dateTime={game.startsAt}>
+      <time className="fr-game-time" dateTime={game.startsAt}>
         <span>{date}</span>
         <strong>{clock}</strong>
       </time>
@@ -111,9 +125,12 @@ export function CityGames({ city, games, select, retry }: ReturnType<typeof useC
         ))}
       </div>
       <div className="fr-city-card">
+        <span className="fr-games-announcement" role="status">
+          {games === undefined ? `Loading games in ${name}…` : ""}
+        </span>
         <div aria-live="polite" aria-atomic="true" aria-busy={games === undefined}>
           {games === undefined ? (
-            <p className="fr-game-message" role="status">Loading games in {name}…</p>
+            <GameSkeletons />
           ) : games === null ? (
             <p className="fr-game-message">We couldn’t load the {name} schedule. <button onClick={retry}>Try again</button></p>
           ) : games.length === 0 ? (
