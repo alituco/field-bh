@@ -10,14 +10,26 @@ been removed. Waitlist submissions and responses do not use a language field.
 
 ## Current public schedule and offers
 
-- Games kick off every Sunday at 4 PM, during beta and after public launch.
+- Phoenix and Bahrain share the homepage. `/bahrain` always opens Bahrain, and
+  `/?city=phoenix#cities` opens Phoenix. A city selection updates the schedule
+  in place and persists for 180 days in the browser. This does not change the
+  player’s preferred city in the mobile app.
+- On a first visit to `/`, the site chooses the closer of Phoenix and Manama
+  from approximate Vercel IP coordinates. Without coordinates it uses the
+  country (BH for Bahrain, otherwise Phoenix).
+- `GET /api/games?city=bahrain` or `?city=phoenix` returns up to five upcoming
+  games. It uses the existing server-only Supabase environment settings below.
+  The website queries the schedule without reading players or bookings. The
+  browser displays the game’s local kickoff time and the price in the recorded
+  currency. Booking and final availability stay in the app.
+- An empty schedule is distinct from a service failure. If local development
+  has no staging configuration, the page offers a retry and the app links.
 - Season 0 is underway. Beta games count toward rankings and prizes.
 - Season 0 has $850 in Amazon.com gift cards: outfield players and goalkeepers
   each have a separate $300 pool ($150 / $100 / $50), plus $50 for each of the
   top five eligible referrers. Referral qualification follows `/referral-rules`.
 - Players can download the app and book games from Fixtures.
-- Recordings and highlights are available. Marketing uses Tempe, AZ / Phoenix
-  area consistently.
+- Recordings and highlights are available.
 
 Keep desktop/mobile markup, sample app screens, navigation, metadata, and download
 links consistent when updating these facts. Historical legal version IDs and

@@ -4,9 +4,15 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { desktopHomeMarkup, mobileHomeMarkup, desktopAboutMarkup, mobileAboutMarkup } from "./fieldrushMarkup";
 import { withFieldrushLinks } from "../lib/fieldrush-links";
+import { CityGames, useCityGames } from "./CityGames";
 
-const homeDesktop = { __html: withFieldrushLinks(desktopHomeMarkup) };
-const homeMobile = { __html: withFieldrushLinks(mobileHomeMarkup) };
+function splitHome(markup: string) {
+  const [top, bottom] = withFieldrushLinks(markup).split("<!-- fieldrush-cities -->");
+  return { top: { __html: top }, bottom: { __html: bottom } };
+}
+
+const homeDesktop = splitHome(desktopHomeMarkup);
+const homeMobile = splitHome(mobileHomeMarkup);
 const aboutDesktop = { __html: withFieldrushLinks(desktopAboutMarkup) };
 const aboutMobile = { __html: withFieldrushLinks(mobileAboutMarkup) };
 
@@ -15,6 +21,7 @@ const desktopLinks = [["cities", "Cities"], ["how", "How it works"], ["divisions
 const mobileLinks = [["when", "Game details"], ["cities", "Cities"], ["how", "How it works"], ["divisions", "Divisions"], ["rewards", "Rewards"], ["prizes", "Season 0 prizes"], ["faq", "FAQ"], ["about", "About us"], ["get", "Download the app"]] as const;
 
 export function FieldrushLanding({ page }: { page: Page }) {
+  const schedule = useCityGames(page === "home");
   const router = useRouter();
   const menuToggle = useRef<HTMLButtonElement>(null);
   const menuClose = useRef<HTMLButtonElement>(null);
@@ -109,16 +116,24 @@ export function FieldrushLanding({ page }: { page: Page }) {
     });
   }
 
-  const desktopMarkup = page === "home" ? homeDesktop : aboutDesktop;
-  const mobileMarkup = page === "home" ? homeMobile : aboutMobile;
-  return <div className="fieldrush-page" data-fieldrush-page={page} data-city="phoenix">
+  function homeContent(markup: typeof homeDesktop) {
+    return <>
+      <div dangerouslySetInnerHTML={markup.top} />
+      <CityGames {...schedule} />
+      <div dangerouslySetInnerHTML={markup.bottom} />
+    </>;
+  }
+
+  return <div className="fieldrush-page" data-fieldrush-page={page} data-city={schedule.city}>
     <div className="fieldrush-desktop-shell" style={{ zoom: desktopZoom, "--fieldrush-desktop-gutter": `${desktopGutter}px` } as CSSProperties}>
       <div className="fieldrush-download-banner"><strong>Fieldrush for iPhone and Android</strong><button onClick={() => navigate("get")}>Download the app now</button></div>
       <header className={`fieldrush-desktop-header${scrolled ? " is-scrolled" : ""}`}>
         <button className="fieldrush-wordmark" onClick={() => navigate("top")}>Fieldrush</button>
         <nav aria-label="Main navigation">{desktopLinks.map(([key, label]) => <button key={key} className={page === "about" && key === "about" ? "is-active" : ""} onClick={() => navigate(key)}>{label}</button>)}</nav>
       </header>
-      <div className="fieldrush-desktop-content" onClick={handleContentClick} dangerouslySetInnerHTML={desktopMarkup} />
+      <div className="fieldrush-desktop-content" onClick={handleContentClick}>
+        {page === "home" ? homeContent(homeDesktop) : <div dangerouslySetInnerHTML={aboutDesktop} />}
+      </div>
     </div>
     <div className="fieldrush-mobile-shell" style={{ zoom: (width ?? 390) / 390 }}>
       <div className="fieldrush-download-banner"><strong>Fieldrush for iPhone and Android</strong><button onClick={() => navigate("get")}>Download the app now</button></div>
@@ -131,7 +146,9 @@ export function FieldrushLanding({ page }: { page: Page }) {
         <nav aria-label="Mobile navigation">{mobileLinks.map(([key, label]) => <button key={key} onClick={() => navigate(key)}><span>{label}</span><span aria-hidden="true">›</span></button>)}</nav>
 
       </div>}
-      <div className="fieldrush-mobile-content" onClick={handleContentClick} onScrollCapture={handleContentScroll} dangerouslySetInnerHTML={mobileMarkup} />
+      <div className="fieldrush-mobile-content" onClick={handleContentClick} onScrollCapture={handleContentScroll}>
+        {page === "home" ? homeContent(homeMobile) : <div dangerouslySetInnerHTML={aboutMobile} />}
+      </div>
     </div>
   </div>;
 }
